@@ -1,0 +1,30 @@
+name: smart_soda_dispenser
+description: Stylish Smart Soda & Beverage Dispenser Touchscreen UI for Android Tablets.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^2.0.0
+  audioplayers: ^6.8.1
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/card_art/
+    - assets/audio/soda_fizz.wav
+    - assets/audio/cart_added.wav
+    - assets/audio/sparkling_pour.wav
+    - assets/audio/light_sparkling_pour.wav
+    - assets/audio/cold_pour.wav
+    - assets/audio/hot_pour.wav
