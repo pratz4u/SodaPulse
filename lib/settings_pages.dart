@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'dispenser_storage.dart';
 
 class SystemSettingsPage extends StatefulWidget {
   const SystemSettingsPage({super.key});
@@ -12,6 +13,7 @@ class SystemSettingsPage extends StatefulWidget {
 class _SystemSettingsPageState extends State<SystemSettingsPage> {
   static const _channel = MethodChannel('dispenser/system');
   late var _status = _readStatus();
+  late var _activity = DispenserStorage.loadActivity();
 
   Future<Map<String, String>?> _readStatus() async {
     try {
@@ -39,7 +41,10 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
               child: TextButton.icon(
                 onPressed: snapshot.connectionState == ConnectionState.waiting
                     ? null
-                    : () => setState(() => _status = _readStatus()),
+                    : () => setState(() {
+                          _status = _readStatus();
+                          _activity = DispenserStorage.loadActivity();
+                        }),
                 icon: const Icon(Icons.refresh_rounded),
                 label: const Text('Refresh'),
               ),
@@ -59,6 +64,42 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
               title: const Text('Wi-Fi'),
               subtitle: Text(status?['wifi'] ?? fallback),
             ),
+            const Divider(),
+            ExpansionTile(
+              leading: const Icon(Icons.history_rounded),
+              title: const Text('Local activity log'),
+              onExpansionChanged: (open) {
+                if (open) {
+                  setState(() => _activity = DispenserStorage.loadActivity());
+                }
+              },
+              children: [
+                FutureBuilder<List<String>>(
+                  future: _activity,
+                  builder: (context, activity) {
+                    if (activity.hasError) {
+                      return const ListTile(
+                          title: Text('Could not read local activity.'));
+                    }
+                    if (!activity.hasData) {
+                      return const ListTile(title: Text('Loading activity…'));
+                    }
+                    final entries = activity.data!;
+                    if (entries.isEmpty) {
+                      return const ListTile(
+                          title: Text('No activity recorded yet.'));
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: SelectableText(entries.join('\n\n')),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ],
         );
       },
@@ -74,7 +115,6 @@ class LocationSettingsPage extends StatefulWidget {
 }
 
 class _LocationSettingsPageState extends State<LocationSettingsPage> {
-  static const _storageKey = 'dispenser.installationLocation';
   static const _labels = [
     'Site name',
     'Installation address',
@@ -83,7 +123,6 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
     'State',
     'Country',
   ];
-  final _preferences = SharedPreferencesAsync();
   final _fields = List.generate(_labels.length, (_) => TextEditingController());
   late final _load = _loadLocation();
   bool _saving = false;
@@ -91,7 +130,7 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
   List<String> _savedLocation = const [];
 
   Future<void> _loadLocation() async {
-    final values = await _preferences.getStringList(_storageKey);
+    final values = await DispenserStorage.loadLocation();
     if (!mounted || values == null) return;
     _savedLocation = values;
     for (var index = 0;
@@ -110,7 +149,8 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
     var status = 'Location saved.';
     var saved = false;
     try {
-      await _preferences.setStringList(_storageKey, values);
+      await DispenserStorage.saveLocation(values);
+      DispenserStorage.record('Installation location saved');
       saved = true;
     } catch (_) {
       status = 'Could not save the location.';

@@ -4,6 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'dispenser_storage.dart';
 import 'settings_pages.dart';
 
 void main() {
@@ -241,6 +242,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
   @override
   void initState() {
     super.initState();
+    DispenserStorage.record('Dispenser started');
     _bubbleController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 12),
@@ -479,6 +481,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
       _showUpiDialog(autoPourAfterPay: true);
       return;
     }
+    DispenserStorage.record('Pour started · ${_buildDrinkSummary()} · ₹$_totalPrice');
     HapticFeedback.heavyImpact();
     setState(() {
       _isPouring = true;
@@ -517,6 +520,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
 
   void _stopPourEarly() {
     if (!_isPouring) return;
+    DispenserStorage.record('Pour stopped · ${_buildDrinkSummary()}');
     _pourTimer?.cancel();
     _pourAudioRun++;
     _queuePourAudio(_pourAudio.stop);
@@ -528,6 +532,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
 
   void _finishPour() {
     _pourTimer?.cancel();
+    DispenserStorage.record('Pour completed · ${_buildDrinkSummary()}');
     HapticFeedback.mediumImpact();
     _pouredFlavor = _activeFlavor;
     _pouredMode = _selectedMode;
@@ -654,6 +659,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
                       child: ElevatedButton.icon(
                         onPressed: () {
                           setState(() => _isUpiPaid = true);
+                          DispenserStorage.record('Simulated UPI payment · ₹$_totalPrice');
                           Navigator.pop(ctx);
                           if (autoPourAfterPay) {
                             _startPour();
@@ -830,6 +836,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
               _requireUpiPayment = enabled;
               _isUpiPaid = false;
             });
+            DispenserStorage.record('UPI payment requirement ${enabled ? 'enabled' : 'disabled'}');
             refresh();
           },
         ),
