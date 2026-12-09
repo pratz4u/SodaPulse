@@ -31,10 +31,10 @@
         <p class="eyebrow"><span class="pulse-dot"></span> Contact SodaPulse</p>
         <h1 id="contact-title">Let’s talk <span class="neon-text">fizz.</span></h1>
         <p class="lead">Ask about the dispenser, an installation, or working with SodaPulse.</p>
-        <a class="email-link" href="mailto:whatfibonacci@gmail.com" data-contact-email>whatfibonacci@gmail.com</a>
+        <a class="email-link" data-contact-email>contact@sodapulse.example</a>
         <img class="contact-photo" src="assets/booster-bottle.jpg" alt="Chilled SodaPulse bottle lit by pink and cyan neon" fetchpriority="high">
       </div>
-      <form class="contact-form" action="mailto:whatfibonacci@gmail.com" method="post" enctype="text/plain" data-contact-form>
+      <form class="contact-form" action="mailto:contact@sodapulse.example" method="post" enctype="text/plain" data-contact-form>
         <h2>Send an inquiry</h2>
         <div class="form-grid">
           <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
@@ -50,8 +50,8 @@
           </select>
         </label>
         <label>Message<textarea name="message" rows="5" maxlength="1500" required></textarea></label>
-        <button class="button button-primary" type="submit">Open email draft</button>
-        <p class="hint">Your email app opens a draft. Review and send it from there.</p>
+        <button class="button button-primary" type="submit" disabled>Open email draft</button>
+        <p class="hint" data-contact-hint>Inquiries will open when SodaPulse launches. The address shown is a placeholder.</p>
         <p class="form-status" role="status" data-form-status></p>
       </form>
     </section>

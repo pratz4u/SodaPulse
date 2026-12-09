@@ -147,6 +147,7 @@ h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -.03em; }
   box-shadow: 0 0 24px #60f3ff27;
 }
 .button-primary:hover { box-shadow: 0 0 32px #60f3ff4a; }
+.button:disabled { cursor: default; opacity: .55; transform: none; box-shadow: none; }
 .button-secondary { border-color: #d2cafe65; background: #141421c7; color: var(--ink); }
 .button-secondary:hover { background: var(--surface-raised); }
 
@@ -320,6 +321,7 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
 
 .contact-layout { align-items: start; }
 .email-link { display: inline-block; margin-bottom: 1.5rem; color: var(--cyan); overflow-wrap: anywhere; }
+.email-link:not([href]) { color: var(--muted); }
 .contact-photo { width: 100%; aspect-ratio: 1.5; object-fit: cover; object-position: center 58%; }
 .contact-form {
   display: grid;

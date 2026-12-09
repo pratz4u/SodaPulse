@@ -10,7 +10,7 @@ Open `index.html` in a browser, or serve this folder with any static web server.
 | `styles.css` | Neon palette, typography, and responsive layouts |
 | `site.js` | Water mode preview and contact email draft |
 
-The contact form opens a draft in the visitor’s email app. The visitor reviews and sends it to **whatfibonacci@gmail.com**. To change the recipient, update the form’s `action` and the visible email link in `contact.html`.
+The contact page uses the placeholder `contact@sodapulse.example`. The form enables email drafts when its `mailto:` address is changed to a real inbox. See the [project instructions](../PROJECT_INSTRUCTIONS.md) for launch and maintenance steps.
 
 For a local preview with Python, open a terminal in this folder and run `python -m http.server 8000`. Open `http://localhost:8000`.
 
