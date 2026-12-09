@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b15">
+  <meta name="description" content="Explore the SodaPulse Smart Soda Dispenser and preview your water mode and pour size.">
+  <title>Products | SodaPulse</title>
+  <link rel="icon" href="assets/neon-logo.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body class="page-products">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="index.html" aria-label="SodaPulse home">
+        <img src="assets/neon-logo.png" width="42" height="42" alt="">
+        <span>Soda<span>Pulse</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="products.html" aria-current="page">Products</a>
+      <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="frame section product-intro" aria-labelledby="product-title">
+      <div>
+        <p class="eyebrow"><span class="pulse-dot"></span> The dispenser</p>
+        <h1 id="product-title">SodaPulse <span class="neon-text">Smart Soda Dispenser.</span></h1>
+        <p class="lead">Choose a water mode, add your flavor or booster, and select a pour size right from the touchscreen.</p>
+        <a class="button button-primary" href="contact.html?topic=product">Ask about SodaPulse</a>
+      </div>
+      <figure class="product-photo"><img src="assets/sodapulse-dispenser.jpg" alt="SodaPulse dispenser with a touchscreen and an illuminated glass bay" fetchpriority="high"></figure>
+    </section>
+
+    <section class="frame section block-section" aria-labelledby="explore-title">
+      <div class="section-heading">
+        <p class="eyebrow">Interactive product preview</p>
+        <h2 id="explore-title">Explore the pour.</h2>
+        <p>Pick a mode and size to preview your drink.</p>
+      </div>
+      <div class="pour-builder" data-pour-preview>
+        <div class="builder-controls">
+          <fieldset>
+            <legend>Water mode</legend>
+            <div class="mode-grid">
+              <label><input type="radio" name="mode" value="sparkling" checked><span>Sparkling</span></label>
+              <label><input type="radio" name="mode" value="light"><span>Light Sparkling</span></label>
+              <label><input type="radio" name="mode" value="cold"><span>Cold</span></label>
+              <label><input type="radio" name="mode" value="hot"><span>Hot</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Pour size</legend>
+            <div class="volume-grid">
+              <label><input type="radio" name="volume" value="100"><span>100</span></label>
+              <label><input type="radio" name="volume" value="200"><span>200</span></label>
+              <label><input type="radio" name="volume" value="300" checked><span>300</span></label>
+              <label><input type="radio" name="volume" value="400"><span>400</span></label>
+              <label><input type="radio" name="volume" value="500"><span>500</span></label>
+            </div>
+            <p class="hint">Volumes in mL</p>
+          </fieldset>
+        </div>
+        <div class="builder-display" data-mode="sparkling">
+          <div class="glass" aria-hidden="true"><div class="liquid"><i></i><i></i><i></i></div></div>
+          <div class="pour-result" aria-live="polite" aria-atomic="true">
+            <strong data-pour-name>Sparkling · 300 mL</strong>
+            <span data-pour-description>Full fizz, served chilled.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame section identity" aria-labelledby="identity-title">
+      <div class="section-heading">
+        <p class="eyebrow">SodaPulse branding</p>
+        <h2 id="identity-title">Three looks. One pulse.</h2>
+      </div>
+      <div class="logo-grid">
+        <figure><div class="logo-tile logo-neon"><img src="assets/neon-logo.png" alt="SodaPulse neon pulse and bubble logo" loading="lazy"></div><figcaption>Neon Fizz</figcaption></figure>
+        <figure><div class="logo-tile logo-aqua"><img src="assets/aqua-logo.jpg" alt="SodaPulse chrome and aqua bubble wordmark on black" loading="lazy"></div><figcaption>Aqua Bubble</figcaption></figure>
+        <figure><div class="logo-tile logo-light"><img src="assets/light-logo.jpg" alt="SodaPulse Smart Soda Dispenser wordmark on white" loading="lazy"></div><figcaption>Light Wordmark</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="frame footer-inner">
+      <a class="brand" href="index.html" aria-label="SodaPulse home">Soda<span>Pulse</span></a>
+      <p>Smart Soda Dispenser</p>
+    </div>
+  </footer>
+</body>
+</html>
