@@ -2,14 +2,25 @@ import 'dart:async';
 import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show TickerCanceled;
 import 'package:flutter/services.dart';
 
 import 'dispenser_storage.dart';
 import 'settings_pages.dart';
 
+const _appName = 'SodaPulse';
+const _brandLogo = 'assets/branding/sodapulse.png';
+const _neonCyan = Color(0xFF43F1FF);
+const _neonViolet = Color(0xFFB18AFF);
+const _neonPink = Color(0xFFFF51B6);
+const _neonBackground = Color(0xFF110C1D);
+const _neonSurface = Color(0xFF1E162C);
+const _neonPanel = Color(0xFF241932);
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
@@ -23,14 +34,17 @@ class SmartSodaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Smart Soda Dispenser',
+      title: _appName,
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF0A0E17),
+        scaffoldBackgroundColor: _neonBackground,
         colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF00E5FF),
-          secondary: Color(0xFFFF6B35),
-          surface: Color(0xFF131A2A),
+          primary: _neonCyan,
+          onPrimary: _neonBackground,
+          secondary: _neonPink,
+          tertiary: _neonViolet,
+          surface: _neonSurface,
+          outlineVariant: Color(0xFF59436F),
         ),
       ),
       home: const DispenserScreen(),
@@ -39,10 +53,10 @@ class SmartSodaApp extends StatelessWidget {
 }
 
 enum WaterMode {
-  sparkling('Sparkling', Icons.bubble_chart_rounded, Color(0xFF00E5FF), '4°C • High CO₂'),
-  lightSparkling('Light Sparkling', Icons.grain_rounded, Color(0xFF64FFDA), '5°C • Gentle CO₂'),
-  cold('Cold', Icons.ac_unit_rounded, Color(0xFF448AFF), '4°C • Still Chilled'),
-  hot('Hot', Icons.local_fire_department_rounded, Color(0xFFFF5252), '85°C • Purified Hot');
+  sparkling('Sparkling', Icons.bubble_chart_rounded, _neonCyan, '4°C • High CO₂'),
+  lightSparkling('Light Sparkling', Icons.grain_rounded, _neonViolet, '5°C • Gentle CO₂'),
+  cold('Cold', Icons.ac_unit_rounded, Color(0xFF69A6FF), '4°C • Still Chilled'),
+  hot('Hot', Icons.local_fire_department_rounded, _neonPink, '85°C • Purified Hot');
 
   final String label;
   final IconData icon;
@@ -103,6 +117,10 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
   Timer? _settingsRevealTimer;
   bool _requireUpiPayment = true;
   bool _isUpiPaid = false;
+  bool _showBrandScreen = true;
+  static const _idleTimeout = Duration(minutes: 1);
+  Timer? _idleTimer;
+  late final AnimationController _brandOpacity;
 
   // Pour state
   bool _isPouring = false;
@@ -242,15 +260,20 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
   @override
   void initState() {
     super.initState();
+    _brandOpacity = AnimationController(
+      vsync: this,
+      value: 1,
+      duration: const Duration(milliseconds: 320),
+    );
     DispenserStorage.record('Dispenser started');
     _bubbleController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 12),
-    )..repeat();
+    );
     _pourCelebration = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4500),
-    );
+    )..addListener(_checkCelebrationPosition);
     _payHighlight = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 650),
@@ -259,6 +282,8 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
 
   @override
   void dispose() {
+    _idleTimer?.cancel();
+    _brandOpacity.dispose();
     _pourTimer?.cancel();
     _queuePourAudio(_pourAudio.dispose);
     _settingsRevealTimer?.cancel();
@@ -360,19 +385,23 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
   }
 
   Future<void> _reviewOrder() async {
-    if (_isPouring || _isReviewingOrder) return;
+    if (_isPouring || _isReviewingOrder || _showBrandScreen ||
+        _pourMessage.isNotEmpty) {
+      return;
+    }
     final accent = _activeAccentColor;
     final flavor = _activeFlavor;
     final selection = _buildDrinkSummary();
     final total = _totalPrice;
     final needsPayment = _requireUpiPayment && !_isUpiPaid;
     _isReviewingOrder = true;
+    _idleTimer?.cancel();
 
     try {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => Dialog(
-          backgroundColor: const Color(0xFF131A2A),
+          backgroundColor: _neonSurface,
           insetPadding: const EdgeInsets.all(20),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
@@ -468,19 +497,68 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
       if (mounted && confirmed == true) _startPour();
     } finally {
       _isReviewingOrder = false;
+      _resetIdleTimer();
     }
   }
 
-  void _startPour() {
-    if (_isPouring) return;
-    if (_pourMessage.isNotEmpty) {
-      _pourCelebration.stop();
-      setState(() => _pourMessage = '');
+  void _resetIdleTimer() {
+    _idleTimer?.cancel();
+    if (!mounted ||
+        _showBrandScreen ||
+        _isPouring ||
+        _isReviewingOrder ||
+        _pourMessage.isNotEmpty ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return;
     }
+    _idleTimer = Timer(_idleTimeout, () {
+      if (mounted && ModalRoute.of(context)?.isCurrent != false) _showIdleScreen();
+    });
+  }
+
+  void _showIdleScreen() {
+    _idleTimer?.cancel();
+    _bubbleController.stop();
+    FocusManager.instance.primaryFocus?.unfocus();
+    _brandOpacity.value = 1;
+    setState(() {
+      _pourMessage = '';
+      _showBrandScreen = true;
+    });
+  }
+
+  Future<void> _startSession() async {
+    if (_brandOpacity.isAnimating) return;
+    try {
+      await _brandOpacity.reverse().orCancel;
+    } on TickerCanceled {
+      return;
+    }
+    if (!mounted) return;
+    _bubbleController.repeat();
+    setState(() => _showBrandScreen = false);
+    _resetIdleTimer();
+  }
+
+  double _celebrationAlignment(double progress) =>
+      0.85 - 2.2 * Curves.easeInCubic.transform(progress);
+
+  void _checkCelebrationPosition() {
+    if (_pourMessage.isEmpty ||
+        _celebrationAlignment(_pourCelebration.value) > -0.8) {
+      return;
+    }
+    _pourCelebration.stop();
+    _showIdleScreen();
+  }
+
+  void _startPour() {
+    if (_isPouring || _showBrandScreen || _pourMessage.isNotEmpty) return;
     if (_requireUpiPayment && !_isUpiPaid) {
       _showUpiDialog(autoPourAfterPay: true);
       return;
     }
+    _idleTimer?.cancel();
     DispenserStorage.record('Pour started · ${_buildDrinkSummary()} · ₹$_totalPrice');
     HapticFeedback.heavyImpact();
     setState(() {
@@ -495,13 +573,16 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
             WaterMode.cold => 'cold_pour.wav',
             WaterMode.hot => 'hot_pour.wav',
           };
+    final shortPour = _cupSizeMl <= 200;
+    final audioPath =
+        shortPour ? 'audio/three_second/$pourSound' : 'audio/$pourSound';
     final audioRun = ++_pourAudioRun;
     _queuePourAudio(() async {
       if (!mounted || audioRun != _pourAudioRun) return;
       await _pourAudio.stop();
       await _pourAudio.setReleaseMode(ReleaseMode.stop);
       if (!mounted || audioRun != _pourAudioRun) return;
-      await _pourAudio.play(AssetSource('audio/$pourSound'), volume: 0.65);
+      await _pourAudio.play(AssetSource(audioPath), volume: 0.65);
     });
 
     const tickMs = 50;
@@ -511,7 +592,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
     _pourTimer?.cancel();
     _pourTimer = Timer.periodic(const Duration(milliseconds: tickMs), (timer) {
       if (elapsed.elapsedMilliseconds >= totalDurationMs) {
-        _finishPour();
+        _finishPour(letAudioFinish: shortPour);
       } else {
         setState(() => _pourProgress = elapsed.elapsedMilliseconds / totalDurationMs);
       }
@@ -528,11 +609,16 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
       _isPouring = false;
       _pourProgress = 0.0;
     });
+    _resetIdleTimer();
   }
 
-  void _finishPour() {
+  void _finishPour({required bool letAudioFinish}) {
     _pourTimer?.cancel();
-    DispenserStorage.record('Pour completed · ${_buildDrinkSummary()}');
+    if (!letAudioFinish) {
+      _pourAudioRun++;
+      _queuePourAudio(_pourAudio.stop);
+    }
+    DispenserStorage.recordCompletedPour(_buildDrinkSummary());
     HapticFeedback.mediumImpact();
     _pouredFlavor = _activeFlavor;
     _pouredMode = _selectedMode;
@@ -562,131 +648,135 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
   }
 
   void _showUpiDialog({bool autoPourAfterPay = false}) {
+    if (_isPouring || _showBrandScreen || _pourMessage.isNotEmpty) return;
+    _idleTimer?.cancel();
     showDialog(
       context: context,
       builder: (ctx) {
         return Dialog(
-          backgroundColor: const Color(0xFF131A2A),
+          backgroundColor: _neonSurface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
             side: BorderSide(color: Colors.white.withOpacity(0.12)),
           ),
           child: Container(
             width: 440,
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF00E676).withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(12),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF00E676).withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.qr_code_scanner_rounded,
+                            color: Color(0xFF00E676), size: 28),
                       ),
-                      child: const Icon(Icons.qr_code_scanner_rounded,
-                          color: Color(0xFF00E676), size: 28),
-                    ),
-                    const SizedBox(width: 14),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Scan & Pay via UPI',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            'GPay • PhonePe • Paytm • BHIM',
-                            style: TextStyle(color: Colors.white60, fontSize: 13),
-                          ),
-                        ],
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Scan & Pay via UPI',
+                              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            ),
+                            Text(
+                              'GPay • PhonePe • Paytm • BHIM',
+                              style: TextStyle(color: Colors.white60, fontSize: 13),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      icon: const Icon(Icons.close_rounded, color: Colors.white54),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: CustomPaint(
-                    size: const Size(165, 165),
-                    painter: _MockQrPainter(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  '₹$_totalPrice.00',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                    color: _activeAccentColor,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  _buildDrinkSummary(),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
-                ),
-                const SizedBox(height: 22),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
+                      IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          side: BorderSide(color: Colors.white.withOpacity(0.2)),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                        icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: CustomPaint(
+                      size: const Size(165, 165),
+                      painter: _MockQrPainter(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    '₹$_totalPrice.00',
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: _activeAccentColor,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _buildDrinkSummary(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            side: BorderSide(color: Colors.white.withOpacity(0.2)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            setState(() => _isUpiPaid = true);
+                            DispenserStorage.record('Simulated UPI payment · ₹$_totalPrice');
+                            Navigator.pop(ctx);
+                            if (autoPourAfterPay) {
+                              _startPour();
+                            }
+                          },
+                          icon: const Icon(Icons.verified_rounded, color: Colors.black),
+                          label: const Text(
+                            'Simulate Payment Done',
+                            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF00E676),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                           ),
                         ),
-                        child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          setState(() => _isUpiPaid = true);
-                          DispenserStorage.record('Simulated UPI payment · ₹$_totalPrice');
-                          Navigator.pop(ctx);
-                          if (autoPourAfterPay) {
-                            _startPour();
-                          }
-                        },
-                        icon: const Icon(Icons.verified_rounded, color: Colors.black),
-                        label: const Text(
-                          'Simulate Payment Done',
-                          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF00E676),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );
       },
-    );
+    ).whenComplete(_resetIdleTimer);
   }
 
   void _revealSettingsButton() {
@@ -698,6 +788,8 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
   }
 
   void _showSettingsDialog() {
+    if (_isPouring || _showBrandScreen || _pourMessage.isNotEmpty) return;
+    _idleTimer?.cancel();
     _settingsRevealTimer?.cancel();
     setState(() => _showSettingsButton = false);
     var page = 0;
@@ -718,11 +810,11 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, updateDialog) => Dialog(
-          backgroundColor: const Color(0xFF131A2A),
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          backgroundColor: _neonSurface,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: SizedBox(
-            width: 700,
-            height: 560,
+            width: 1080,
+            height: 760,
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -734,7 +826,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
                       const SizedBox(width: 12),
                       const Expanded(
                         child: Text(
-                          'Dispenser Settings & Diagnostics',
+                          '$_appName Settings & Diagnostics',
                           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -747,34 +839,58 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
                   ),
                   const Divider(),
                   Expanded(
-                    child: Row(
+                    child: Flex(
+                      direction: MediaQuery.sizeOf(context).width < 620
+                          ? Axis.vertical
+                          : Axis.horizontal,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(
-                          width: 174,
-                          child: ListView(
-                            primary: false,
-                            children: [
+                        if (MediaQuery.sizeOf(context).width < 620)
+                          DropdownButton<int>(
+                            value: page,
+                            isExpanded: true,
+                            dropdownColor: _neonPanel,
+                            borderRadius: BorderRadius.circular(14),
+                            items: [
                               for (var index = 0; index < pageNames.length; index++)
-                                ListTile(
-                                  dense: true,
-                                  leading: Icon(pageIcons[index], size: 19),
-                                  title: Text(pageNames[index]),
-                                  selected: page == index,
-                                  selectedColor: const Color(0xFF00E5FF),
-                                  selectedTileColor: const Color(0x2222D3EE),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  onTap: () {
-                                    FocusManager.instance.primaryFocus?.unfocus();
-                                    updateDialog(() => page = index);
-                                  },
+                                DropdownMenuItem(
+                                  value: index,
+                                  child: Text(pageNames[index], overflow: TextOverflow.ellipsis),
                                 ),
                             ],
+                            onChanged: (index) {
+                              if (index == null) return;
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              updateDialog(() => page = index);
+                            },
+                          )
+                        else
+                          SizedBox(
+                            width: MediaQuery.sizeOf(context).width >= 800 ? 212 : 158,
+                            child: ListView(
+                              primary: false,
+                              children: [
+                                for (var index = 0; index < pageNames.length; index++)
+                                  ListTile(
+                                    dense: true,
+                                    leading: Icon(pageIcons[index], size: 19),
+                                    title: Text(pageNames[index]),
+                                    selected: page == index,
+                                    selectedColor: _neonCyan,
+                                    selectedTileColor: const Color(0x2222D3EE),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    onTap: () {
+                                      FocusManager.instance.primaryFocus?.unfocus();
+                                      updateDialog(() => page = index);
+                                    },
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const VerticalDivider(width: 24),
+                        if (MediaQuery.sizeOf(context).width >= 620)
+                          const VerticalDivider(width: 24),
                         Expanded(
                           child: IndexedStack(
                             index: page,
@@ -806,20 +922,21 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
                       ],
                     ),
                   ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      child: const Text('Done'),
+                  if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        child: const Text('Done'),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
           ),
         ),
       ),
-    );
+    ).whenComplete(_resetIdleTimer);
   }
 
   Widget _buildPaymentSettings(VoidCallback refresh) {
@@ -864,7 +981,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
               ChoiceChip(
                 label: Text('$ml ml'),
                 selected: _cupSizeMl == ml,
-                selectedColor: const Color(0xFF00E5FF),
+                selectedColor: _neonCyan,
                 labelStyle: TextStyle(
                   color: _cupSizeMl == ml ? Colors.black : Colors.white,
                   fontWeight: FontWeight.bold,
@@ -888,7 +1005,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
           spacing: 12,
           runSpacing: 10,
           children: [
-            _buildTelemetryPill('CO₂ Cylinder', _co2Level, const Color(0xFF00E5FF)),
+            _buildTelemetryPill('CO₂ Cylinder', _co2Level, _neonCyan),
             for (final f in _allFlavors)
               _buildTelemetryPill(
                   f.name, _cartridgeLevels[f.id] ?? 0.8, f.primaryColor),
@@ -898,10 +1015,9 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
           ],
         ),
         const SizedBox(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton.icon(
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
               onPressed: () {
                 setState(() {
                   _co2Level = 1.0;
@@ -914,9 +1030,8 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
               icon: const Icon(Icons.refresh_rounded, color: Color(0xFF00E676)),
               label: const Text('Refill All Cartridges',
                   style: TextStyle(color: Color(0xFF00E676))),
-            ),
-        ],
-      ),
+          ),
+        ),
       ],
     );
   }
@@ -935,9 +1050,14 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              Expanded(
+                child: Text(
+                  name,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(width: 6),
               Text('$pct%', style: TextStyle(fontSize: 12, color: color)),
             ],
           ),
@@ -983,223 +1103,530 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
     final isSparkling =
         _selectedMode == WaterMode.sparkling || _selectedMode == WaterMode.lightSparkling;
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          // Dynamic ambient radial glow matching selected flavor/water mode
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 500),
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.0, -0.15),
-                radius: 1.15,
-                colors: [
-                  accent.withOpacity(0.18),
-                  const Color(0xFF0A0E17),
-                ],
-              ),
+    final controls = Stack(
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0C2030), _neonBackground, Color(0xFF30102C)],
+            ),
+          ),
+          child: SizedBox.expand(),
+        ),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 500),
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0.0, -0.15),
+              radius: 1.15,
+              colors: [
+                accent.withValues(alpha: 0.16),
+                accent.withValues(alpha: 0),
+              ],
+            ),
+          ),
+        ),
+
+        // Ambient animated bubbles when Sparkling or Light Sparkling is active
+        if (isSparkling && !_isPouring)
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: _bubbleController,
+              builder: (context, _) {
+                return CustomPaint(
+                  painter: _BubbleFieldPainter(
+                    progress: _bubbleController.value,
+                    color: accent,
+                    density: _selectedMode == WaterMode.sparkling ? 26 : 12,
+                  ),
+                );
+              },
             ),
           ),
 
-          // Ambient animated bubbles when Sparkling or Light Sparkling is active
-          if (isSparkling && !_isPouring)
-            Positioned.fill(
+        SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 700 ||
+                  constraints.maxHeight < 440 ||
+                  constraints.maxHeight > constraints.maxWidth) {
+                return _buildStackedControls(accent);
+              }
+              return _buildLandscapeControls(accent);
+            },
+          ),
+        ),
+
+        if (!_showSettingsButton)
+          Positioned(
+            top: 0,
+            left: 0,
+            width: safePadding.left + 32,
+            height: safePadding.top + 32,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onLongPress: _revealSettingsButton,
+            ),
+          ),
+
+        if (_isPouring)
+          Positioned.fill(
+            child: IgnorePointer(
               child: AnimatedBuilder(
                 animation: _bubbleController,
-                builder: (context, _) {
-                  return CustomPaint(
-                    painter: _BubbleFieldPainter(
-                      progress: _bubbleController.value,
-                      color: accent,
-                      density: _selectedMode == WaterMode.sparkling ? 26 : 12,
-                    ),
-                  );
-                },
+                builder: (context, _) => CustomPaint(
+                  painter: _BubbleFieldPainter(
+                    progress: _bubbleController.value * 2,
+                    color: accent,
+                    density: 82,
+                    foreground: true,
+                  ),
+                ),
               ),
             ),
+          ),
 
-          // Main UI matching Display1.png wireframe layout
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-              child: Column(
+        if (_isPouring)
+          Positioned.fill(
+            bottom: 116,
+            child: IgnorePointer(
+              child: SafeArea(child: _buildFillingGlass(accent, isSparkling)),
+            ),
+          ),
+
+        // Full-screen subtle pouring overlay bar at bottom
+        if (_isPouring)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: LinearProgressIndicator(
+              value: _pourProgress,
+              minHeight: 6,
+              backgroundColor: Colors.white12,
+              valueColor: AlwaysStoppedAnimation<Color>(accent),
+            ),
+          ),
+        if (_pourMessage.isNotEmpty)
+          Positioned.fill(child: _buildPourCelebration()),
+        if (_showHotWaterNotice)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Center(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF512820), Color(0xFF21151C)],
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: const Color(0xFFFF9A71)),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x66FF7043), blurRadius: 28),
+                    ],
+                  ),
+                  child: const Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.local_fire_department_rounded,
+                          color: Color(0xFFFFAB85), size: 32),
+                      SizedBox(height: 8),
+                      Text(
+                        'HOT WATER WORKS BEST PURE',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        'COLD FLAVORS AND BOOSTERS CLEARED',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          ExcludeFocus(
+            excluding: _showBrandScreen,
+            child: Focus(
+              canRequestFocus: false,
+              onKeyEvent: (_, event) {
+                if (event is! KeyUpEvent) _resetIdleTimer();
+                return KeyEventResult.ignored;
+              },
+              child: Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (_) => _resetIdleTimer(),
+                onPointerMove: (_) => _resetIdleTimer(),
+                onPointerSignal: (_) => _resetIdleTimer(),
+                child: controls,
+              ),
+            ),
+          ),
+          if (_showBrandScreen)
+            BlockSemantics(
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  // TOP ROW: Settings | Sparkling | Light Sparkling | Cold | Hot | UPI
-                  _buildTopBar(),
-
-                  const SizedBox(height: 16),
-
-                  // ROW 1 FLAVORS (3 Wide Cards)
-                  Expanded(
-                    flex: 11,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 28),
-                      child: Row(
-                        children: [
-                          for (int i = 0; i < _row1Flavors.length; i++) ...[
-                            if (i > 0) const SizedBox(width: 18),
-                            Expanded(child: _buildFlavorCard(_row1Flavors[i], isLarge: true)),
-                          ],
-                        ],
-                      ),
-                    ),
+                  const ModalBarrier(dismissible: false),
+                  FadeTransition(
+                    opacity: _brandOpacity,
+                    child: _buildBrandScreen(),
                   ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
-                  const SizedBox(height: 14),
+  Widget _buildLandscapeControls(Color accent) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+      child: Column(
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) =>
+                _buildTopBar(showWordmark: constraints.maxWidth >= 1050),
+          ),
 
-                  // ROW 2 FLAVORS (4 Cards)
-                  Expanded(
-                    flex: 10,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Row(
-                        children: [
-                          for (int i = 0; i < _row2Flavors.length; i++) ...[
-                            if (i > 0) const SizedBox(width: 16),
-                            Expanded(
-                              flex: _row2Flavors[i].id == 'peach_mango' ? 13 : 10,
-                              child: _buildFlavorCard(_row2Flavors[i], isLarge: false),
-                            ),
-                          ],
-                        ],
-                      ),
+          const SizedBox(height: 16),
+
+          // ROW 1 FLAVORS (3 Wide Cards)
+          Expanded(
+            flex: 11,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: Row(
+                children: [
+                  for (int i = 0; i < _row1Flavors.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 18),
+                    Expanded(child: _buildFlavorCard(_row1Flavors[i], isLarge: true)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // ROW 2 FLAVORS (4 Cards)
+          Expanded(
+            flex: 10,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                children: [
+                  for (int i = 0; i < _row2Flavors.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 16),
+                    Expanded(
+                      flex: _row2Flavors[i].id == 'peach_mango' ? 13 : 10,
+                      child: _buildFlavorCard(_row2Flavors[i], isLarge: false),
                     ),
-                  ),
+                  ],
+                ],
+              ),
+            ),
+          ),
 
-                  const SizedBox(height: 14),
+          const SizedBox(height: 14),
 
-                  // BOTTOM SECTION: Caffeine | [Pour Button + Status] | Electrolyte
-                  Expanded(
-                    flex: 9,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+          // BOTTOM SECTION: Caffeine | [Pour Button + Status] | Electrolyte
+          Expanded(
+            flex: 9,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Left Booster: Caffeine
+                Expanded(
+                  flex: 4,
+                  child: _buildBoosterCard(_boosters[0]),
+                ),
+
+                const SizedBox(width: 18),
+
+                // Center Pour Hub + Drink Summary
+                Expanded(
+                  flex: 5,
+                  child: _buildCenterPourHub(accent),
+                ),
+
+                const SizedBox(width: 18),
+
+                // Right Booster: Electrolyte
+                Expanded(
+                  flex: 4,
+                  child: _buildBoosterCard(_boosters[1]),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStackedControls(Color accent) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
                       children: [
-                        // Left Booster: Caffeine
-                        Expanded(
-                          flex: 4,
-                          child: _buildBoosterCard(_boosters[0]),
+                        if (_showSettingsButton) ...[
+                          _buildSettingsButton(),
+                          const SizedBox(width: 8),
+                        ],
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.asset(
+                            'assets/branding/sodapulse_icon.png',
+                            width: 42,
+                            semanticLabel: _appName,
+                          ),
                         ),
+                        const Spacer(),
+                        _buildUpiButton(),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    _buildDrinkGrid([
+                      for (final mode in WaterMode.values)
+                        _buildWaterModeButton(mode),
+                    ], tileHeight: 58),
+                    const SizedBox(height: 16),
+                    _buildDrinkGrid([
+                      for (final flavor in _allFlavors)
+                        _buildFlavorCard(flavor, isLarge: false),
+                    ], tileHeight: 128),
+                    const SizedBox(height: 16),
+                    _buildDrinkGrid([
+                      for (final booster in _boosters) _buildBoosterCard(booster),
+                    ], tileHeight: 120),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              child: SizedBox(
+                height: 110,
+                child: _buildCenterPourHub(accent),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-                        const SizedBox(width: 18),
+  Widget _buildDrinkGrid(List<Widget> tiles, {required double tileHeight}) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 10.0;
+        final columns = constraints.maxWidth >= 280 ? 2 : 1;
+        final tileWidth = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final tile in tiles)
+              SizedBox(width: tileWidth, height: tileHeight, child: tile),
+          ],
+        );
+      },
+    );
+  }
 
-                        // Center Pour Hub + Drink Summary
-                        Expanded(
-                          flex: 5,
-                          child: _buildCenterPourHub(accent),
-                        ),
+  Widget _buildBrandScreen() {
+    final portrait = MediaQuery.orientationOf(context) == Orientation.portrait;
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: _neonBackground),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Flex(
+            direction: portrait ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Image.asset(
+                  'assets/branding/splash-pour.jpg',
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                ),
+              ),
+              Expanded(
+                child: Image.asset(
+                  'assets/branding/splash-bottle.jpg',
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(-0.22, 0.08),
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ],
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: portrait ? Alignment.topCenter : Alignment.centerLeft,
+                end: portrait ? Alignment.bottomCenter : Alignment.centerRight,
+                colors: const [Color(0x16080B15), Color(0xC4110C1D), Color(0x16080B15)],
+                stops: const [0, 0.5, 1],
+              ),
+            ),
+          ),
+          SafeArea(
+            minimum: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= 520;
+                final logoSize = wide
+                    ? min(320.0, constraints.maxWidth * 0.35)
+                    : min(168.0, constraints.maxWidth);
+                final guideWidth = wide
+                    ? min(440.0, constraints.maxWidth * 0.58)
+                    : min(440.0, constraints.maxWidth);
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Center(
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 24,
+                        runSpacing: 16,
+                        children: [
+                          SizedBox.square(
+                            dimension: logoSize,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(24),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: _neonCyan.withValues(alpha: 0.32),
+                                    blurRadius: 28,
+                                    offset: const Offset(-8, 0),
+                                  ),
+                                  BoxShadow(
+                                    color: _neonPink.withValues(alpha: 0.32),
+                                    blurRadius: 28,
+                                    offset: const Offset(8, 0),
+                                  ),
+                                ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(24),
+                                child: Image.asset(_brandLogo, semanticLabel: _appName),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: guideWidth, child: _buildStartGuide()),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-                        const SizedBox(width: 18),
+  Widget _buildStartGuide() {
+    const steps = [
+      (Icons.local_drink_outlined, _neonCyan, 'Place your glass',
+        'Set an empty glass under the nozzle.'),
+      (Icons.tune_rounded, _neonViolet, 'Choose your drink',
+        'Pick a water mode and size. Add a flavor or booster if you like.'),
+      (Icons.water_drop_outlined, _neonPink, 'Tap Pour',
+        'Review your drink and pay if prompted. Wait for the success message before removing your glass.'),
+    ];
 
-                        // Right Booster: Electrolyte
-                        Expanded(
-                          flex: 4,
-                          child: _buildBoosterCard(_boosters[1]),
-                        ),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xF0191225),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _neonViolet.withValues(alpha: 0.55)),
+        boxShadow: [
+          BoxShadow(color: _neonViolet.withValues(alpha: 0.2), blurRadius: 24),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'How to pour',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 14),
+          for (final (icon, color, title, description) in steps)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(icon, color: color, size: 22),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w800)),
+                        Text(description, style: const TextStyle(color: Colors.white70)),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
+          FilledButton.icon(
+            autofocus: true,
+            onPressed: _startSession,
+            style: FilledButton.styleFrom(
+              backgroundColor: _neonCyan,
+              foregroundColor: _neonBackground,
+              minimumSize: const Size(0, 50),
+              textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
+            icon: const Icon(Icons.touch_app_outlined),
+            label: const Text('Touch to start'),
           ),
-
-          if (!_showSettingsButton)
-            Positioned(
-              top: 0,
-              left: 0,
-              width: safePadding.left + 32,
-              height: safePadding.top + 32,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                onLongPress: _revealSettingsButton,
-              ),
-            ),
-
-          if (_isPouring)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _bubbleController,
-                  builder: (context, _) => CustomPaint(
-                    painter: _BubbleFieldPainter(
-                      progress: _bubbleController.value * 2,
-                      color: accent,
-                      density: 82,
-                      foreground: true,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-          // Full-screen subtle pouring overlay bar at bottom
-          if (_isPouring)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: LinearProgressIndicator(
-                value: _pourProgress,
-                minHeight: 6,
-                backgroundColor: Colors.white12,
-                valueColor: AlwaysStoppedAnimation<Color>(accent),
-              ),
-            ),
-          if (_pourMessage.isNotEmpty)
-            Positioned.fill(child: _buildPourCelebration()),
-          if (_showHotWaterNotice)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Center(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 24),
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF512820), Color(0xFF21151C)],
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: const Color(0xFFFF9A71)),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0x66FF7043), blurRadius: 28),
-                      ],
-                    ),
-                    child: const Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.local_fire_department_rounded,
-                            color: Color(0xFFFFAB85), size: 32),
-                        SizedBox(height: 8),
-                        Text(
-                          'HOT WATER WORKS BEST PURE',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          'COLD FLAVORS AND BOOSTERS CLEARED',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -1214,7 +1641,6 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
         builder: (context, child) {
           final progress = _pourCelebration.value;
           if (progress == 1) return const SizedBox.shrink();
-          final rise = Curves.easeInCubic.transform(progress);
           return Opacity(
             opacity: ((1 - progress) / 0.14).clamp(0.0, 1.0),
             child: CustomPaint(
@@ -1225,7 +1651,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
                 foreground: true,
               ),
               child: Align(
-                alignment: Alignment(0, 0.85 - 2.2 * rise),
+                alignment: Alignment(0, _celebrationAlignment(progress)),
                 child: child,
               ),
             ),
@@ -1238,7 +1664,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
           decoration: BoxDecoration(
             color: Color.alphaBlend(
               accent.withValues(alpha: 0.24),
-              const Color(0xFF131A2A),
+              _neonSurface,
             ),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: accent, width: 2),
@@ -1278,21 +1704,51 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar({required bool showWordmark}) {
     return SizedBox(
       height: 58,
       child: Row(
         children: [
           SizedBox(
             width: 58,
-            child: _showSettingsButton
-                ? Align(
-                    alignment: Alignment.centerLeft,
-                    child: _buildSettingsButton(),
-                  )
-                : null,
+            child: Row(
+              children: [
+                if (_showSettingsButton) _buildSettingsButton(),
+                if (_showSettingsButton && !showWordmark)
+                  const SizedBox(width: 4),
+                if (!showWordmark)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.asset(
+                      'assets/branding/sodapulse_icon.png',
+                      width: _showSettingsButton ? 24 : 42,
+                      semanticLabel: _appName,
+                    ),
+                  ),
+              ],
+            ),
           ),
-
+          if (showWordmark) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                'assets/branding/sodapulse_icon.png',
+                width: 54,
+                height: 54,
+                excludeFromSemantics: true,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Text(
+              _appName,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: _neonCyan,
+                shadows: [Shadow(color: _neonViolet, blurRadius: 12)],
+              ),
+            ),
+          ],
           const SizedBox(width: 14),
 
           // 4 Water Mode Buttons: Sparkling | Light Sparkling | Cold | Hot
@@ -1321,7 +1777,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
 
   Widget _buildSettingsButton() {
     return Material(
-      color: const Color(0xFF141C2E),
+      color: _neonPanel,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: _showSettingsDialog,
@@ -1350,7 +1806,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
         decoration: BoxDecoration(
           color: isSelected
               ? mode.color.withOpacity(0.22)
-              : const Color(0xFF141C2E).withOpacity(0.9),
+              : _neonPanel.withOpacity(0.9),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? mode.color : Colors.white.withOpacity(0.10),
@@ -1378,6 +1834,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
             Flexible(
               child: Text(
                 mode.label,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 15,
@@ -1393,7 +1850,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
   }
 
   Widget _buildUpiButton() {
-    final activeColor = _isUpiPaid ? const Color(0xFF00E676) : const Color(0xFF00E5FF);
+    final activeColor = _isUpiPaid ? const Color(0xFF00E676) : _neonCyan;
     return GestureDetector(
       onTap: () => _showUpiDialog(autoPourAfterPay: false),
       child: AnimatedBuilder(
@@ -1433,7 +1890,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
           decoration: BoxDecoration(
             color: _isUpiPaid
                 ? const Color(0xFF00E676).withOpacity(0.2)
-                : const Color(0xFF141C2E),
+                : _neonPanel,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: activeColor.withOpacity(_isUpiPaid ? 0.9 : 0.45),
@@ -1485,12 +1942,13 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
       alignment: Alignment.centerRight,
       fit: BoxFit.fitHeight,
       opacity: isSelected ? 0.78 : 0.68,
-      colorFilter: const ColorFilter.mode(Color(0x330A0E17), BlendMode.srcOver),
+      colorFilter: const ColorFilter.mode(Color(0x40110C1D), BlendMode.srcOver),
     );
   }
 
   Widget _buildFlavorCard(FlavorOption flavor, {required bool isLarge}) {
     final isSelected = _selectedFlavorId == flavor.id;
+    final compactHeight = MediaQuery.sizeOf(context).height <= 480;
     return GestureDetector(
       onTap: () => _toggleFlavor(flavor.id),
       child: AnimatedContainer(
@@ -1498,7 +1956,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
         curve: Curves.easeOutCubic,
         padding: EdgeInsets.symmetric(
           horizontal: isLarge ? 20 : 14,
-          vertical: isLarge ? 14 : 10,
+          vertical: compactHeight ? 8 : (isLarge ? 14 : 10),
         ),
         decoration: BoxDecoration(
           image: _cardArtwork(flavor.id, isSelected: isSelected),
@@ -1515,8 +1973,8 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xFF151E30),
-                    Color(0xFF101726),
+                    Color(0xFF291E3D),
+                    Color(0xFF161024),
                   ],
                 ),
           borderRadius: BorderRadius.circular(22),
@@ -1659,7 +2117,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
           image: _cardArtwork(booster.id, isSelected: isSelected),
           color: isSelected
               ? booster.color.withOpacity(0.22)
-              : const Color(0xFF141C2E),
+              : _neonPanel,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected ? booster.color : Colors.white.withOpacity(0.10),
@@ -1681,15 +2139,21 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
           children: [
             Row(
               children: [
-                Text(
-                  booster.name,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      booster.name,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 6),
                 Icon(
                   isSelected
                       ? Icons.check_circle_rounded
@@ -1700,9 +2164,12 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
               ],
             ),
             const SizedBox(height: 3),
-            Text(
-              booster.benefit,
-              style: const TextStyle(fontSize: 12, color: Colors.white70),
+            Flexible(
+              child: Text(
+                booster.benefit,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: Colors.white70),
+              ),
             ),
           ],
         ),
@@ -1716,7 +2183,7 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
       children: [
         // Live selection readout & cup size selector
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.05),
             borderRadius: BorderRadius.circular(14),
@@ -1737,42 +2204,12 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
                 ),
               ),
               const SizedBox(width: 8),
-              PopupMenuButton<int>(
-                enabled: !_isPouring,
-                tooltip: 'Choose drink volume',
-                initialValue: _cupSizeMl,
-                onSelected: _selectCupVolume,
-                itemBuilder: (context) => [
-                  for (final ml in _cupPrices.keys)
-                    PopupMenuItem(value: ml, child: Text('$ml ml · ₹${_cupPrices[ml]}')),
-                ],
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: accent.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '$_cupSizeMl ml',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.bold,
-                          color: accent,
-                        ),
-                      ),
-                      Icon(Icons.arrow_drop_down, size: 16, color: accent),
-                    ],
-                  ),
-                ),
-              ),
+              _buildVolumeSelector(accent),
             ],
           ),
         ),
 
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
 
         // Prominent Center POUR Button (Matches bottom-center "Pour" box in wireframe)
         Expanded(
@@ -1785,7 +2222,10 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
                 gradient: LinearGradient(
                   colors: _isPouring
                       ? [const Color(0xFFFF5252), const Color(0xFFFF1744)]
-                      : [accent, Color.lerp(accent, Colors.white, 0.25)!],
+                      : [
+                          Color.lerp(accent, Colors.white, 0.25)!,
+                          Color.lerp(accent, _neonPink, 0.72)!,
+                        ],
                 ),
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
@@ -1821,15 +2261,20 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
                         size: 28,
                       ),
                       const SizedBox(width: 10),
-                      Text(
-                        _isPouring
-                            ? 'POURING ${(_pourProgress * 100).round()}%  (TAP TO STOP)'
-                            : 'POUR',
-                        style: const TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.black,
-                          letterSpacing: 1.4,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _isPouring
+                                ? 'POURING ${(_pourProgress * 100).round()}%  (TAP TO STOP)'
+                                : 'POUR',
+                            style: const TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.black,
+                              letterSpacing: 1.4,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -1842,6 +2287,227 @@ class _DispenserScreenState extends State<DispenserScreen> with TickerProviderSt
       ],
     );
   }
+
+  Widget _buildVolumeSelector(Color accent) {
+    return PopupMenuButton<int>(
+      enabled: !_isPouring,
+      tooltip: 'Choose drink volume',
+      initialValue: _cupSizeMl,
+      color: _neonSurface,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: accent.withValues(alpha: 0.38),
+      elevation: 12,
+      constraints: const BoxConstraints(minWidth: 210, maxWidth: 270),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: accent.withValues(alpha: 0.45)),
+      ),
+      onOpened: () => _idleTimer?.cancel(),
+      onCanceled: _resetIdleTimer,
+      onSelected: (volume) {
+        _selectCupVolume(volume);
+        _resetIdleTimer();
+      },
+      itemBuilder: (context) => [
+        for (final entry in _cupPrices.entries)
+          PopupMenuItem(
+            value: entry.key,
+            height: 54,
+            child: Row(
+              children: [
+                Icon(
+                  entry.key == _cupSizeMl
+                      ? Icons.check_circle_rounded
+                      : Icons.local_drink_outlined,
+                  color: entry.key == _cupSizeMl ? accent : Colors.white60,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${entry.key} ml',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                Text('₹${entry.value}', style: const TextStyle(color: Colors.white70)),
+              ],
+            ),
+          ),
+      ],
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(color: accent.withValues(alpha: 0.72)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$_cupSizeMl ml',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: accent),
+            ),
+            const SizedBox(width: 6),
+            Icon(Icons.expand_more_rounded, size: 22, color: accent),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFillingGlass(Color accent, bool sparkling) {
+    final flavor = _activeFlavor;
+    final drink = flavor?.name ?? '${_selectedMode.label} water';
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final glassHeight = (constraints.maxHeight * 0.56).clamp(60.0, 210.0).toDouble();
+        return Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            decoration: BoxDecoration(
+              color: _neonBackground.withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: accent.withValues(alpha: 0.58)),
+              boxShadow: [
+                BoxShadow(color: accent.withValues(alpha: 0.28), blurRadius: 28),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedBuilder(
+                  animation: _bubbleController,
+                  builder: (context, _) => CustomPaint(
+                    size: Size(glassHeight * 0.76, glassHeight),
+                    painter: _FillingGlassPainter(
+                      progress: _pourProgress,
+                      phase: _bubbleController.value * 24 * pi,
+                      color: accent,
+                      secondary: flavor?.secondaryColor ?? _neonViolet,
+                      sparkling: sparkling,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  drink,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: accent, fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _FillingGlassPainter extends CustomPainter {
+  const _FillingGlassPainter({
+    required this.progress,
+    required this.phase,
+    required this.color,
+    required this.secondary,
+    required this.sparkling,
+  });
+
+  final double progress;
+  final double phase;
+  final Color color;
+  final Color secondary;
+  final bool sparkling;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 136);
+    final glass = Path()
+      ..moveTo(13, 24)
+      ..lineTo(22, 116)
+      ..quadraticBezierTo(24, 126, 35, 126)
+      ..lineTo(65, 126)
+      ..quadraticBezierTo(76, 126, 78, 116)
+      ..lineTo(87, 24)
+      ..close();
+    canvas.drawPath(glass, Paint()..color = Colors.white.withValues(alpha: 0.08));
+
+    final surface = 124 - progress * 91;
+    final wave = sin(phase) * 3;
+    final liquid = Path()
+      ..moveTo(10, surface)
+      ..cubicTo(24, surface - 4 + wave, 38, surface + 5, 50, surface)
+      ..cubicTo(64, surface - 5, 76, surface + 4 - wave, 90, surface)
+      ..lineTo(90, 130)
+      ..lineTo(10, 130)
+      ..close();
+
+    canvas.save();
+    canvas.clipPath(glass);
+    canvas.drawPath(
+      liquid,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [secondary, color, color.withValues(alpha: 0.46)],
+        ).createShader(Rect.fromLTRB(12, surface, 88, 130)),
+    );
+    if (sparkling && progress > 0) {
+      canvas.clipPath(liquid);
+      final bubblePaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = Colors.white.withValues(alpha: 0.65);
+      for (var index = 0; index < 10; index++) {
+        final rise = (phase / (2 * pi) * 0.43 + index * 0.37) % 1;
+        canvas.drawCircle(
+          Offset(26.0 + (index * 17) % 48, 125 - rise * (125 - surface)),
+          1.3 + index % 3 * 0.55,
+          bubblePaint,
+        );
+      }
+    }
+    canvas.restore();
+
+    final stream = Path()
+      ..moveTo(49, 6)
+      ..quadraticBezierTo(52 + wave, 28, 50, surface);
+    canvas.drawPath(
+      stream,
+      Paint()
+        ..color = Color.lerp(color, Colors.white, 0.34)!
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 4,
+    );
+    final outline = Paint()
+      ..color = Colors.white.withValues(alpha: 0.84)
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = 2;
+    canvas.drawPath(glass, outline);
+    canvas.drawOval(const Rect.fromLTWH(13, 19, 74, 10), outline);
+    canvas.drawLine(
+      const Offset(22, 40),
+      const Offset(28, 105),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.36)
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _FillingGlassPainter oldDelegate) =>
+      progress != oldDelegate.progress ||
+      phase != oldDelegate.phase ||
+      color != oldDelegate.color ||
+      secondary != oldDelegate.secondary ||
+      sparkling != oldDelegate.sparkling;
 }
 
 class _BubbleFieldPainter extends CustomPainter {
@@ -1861,7 +2527,7 @@ class _BubbleFieldPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint();
     final rng = Random(42);
-    final outline = Color.lerp(color, Colors.white, 0.45)!;
+    final colors = [color, _neonViolet, _neonPink];
 
     for (int i = 0; i < density; i++) {
       final baseX = rng.nextDouble() * size.width;
@@ -1877,16 +2543,17 @@ class _BubbleFieldPainter extends CustomPainter {
 
       final center = Offset(baseX + wobble, y);
       final visibility = 1.0 - yNorm;
+      final tint = colors[i % colors.length];
       paint.style = PaintingStyle.fill;
-      paint.color = color.withValues(alpha: 0.06 + visibility * 0.14);
+      paint.color = tint.withValues(alpha: 0.04 + visibility * 0.10);
       canvas.drawCircle(center, radius, paint);
-      if (foreground) {
-        paint
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2
-          ..color = outline.withValues(alpha: 0.2 + visibility * 0.3);
-        canvas.drawCircle(center, radius, paint);
-      }
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = foreground ? 1.4 : 0.9
+        ..color = tint.withValues(
+          alpha: foreground ? 0.24 + visibility * 0.32 : 0.10 + visibility * 0.19,
+        );
+      canvas.drawCircle(center, radius, paint);
     }
   }
 

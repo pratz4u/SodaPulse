@@ -1,7 +1,7 @@
 name: smart_soda_dispenser
-description: Stylish Smart Soda & Beverage Dispenser Touchscreen UI for Android Tablets.
+description: SodaPulse smart soda dispenser touchscreen app.
 publish_to: 'none'
-version: 1.0.0+2
+version: 2.0.0+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -21,6 +21,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/branding/sodapulse.png
+    - assets/branding/sodapulse_icon.png
+    - assets/branding/splash-pour.jpg
+    - assets/branding/splash-bottle.jpg
     - assets/card_art/
     - assets/audio/soda_fizz.wav
     - assets/audio/cart_added.wav
@@ -28,3 +32,4 @@ flutter:
     - assets/audio/light_sparkling_pour.wav
     - assets/audio/cold_pour.wav
     - assets/audio/hot_pour.wav
+    - assets/audio/three_second/

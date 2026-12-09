@@ -1,4 +1,4 @@
-# Smart Soda Dispenser - Flutter Tablet App
+# SodaPulse - Flutter Tablet App
 
 A sleek, modern landscape kiosk UI matching your layout wireframe (`Display1.png`) for Android tablets, ready to compile into an APK.
 

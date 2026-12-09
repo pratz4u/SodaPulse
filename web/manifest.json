@@ -1,12 +1,12 @@
 {
-    "name": "smart_soda_dispenser",
-    "short_name": "smart_soda_dispenser",
+    "name": "SodaPulse",
+    "short_name": "SodaPulse",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#110C1D",
+    "theme_color": "#110C1D",
+    "description": "SodaPulse smart soda dispenser touchscreen app.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

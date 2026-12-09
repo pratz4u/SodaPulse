@@ -14,6 +14,7 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
   static const _channel = MethodChannel('dispenser/system');
   late var _status = _readStatus();
   late var _activity = DispenserStorage.loadActivity();
+  late var _glassesServed = DispenserStorage.loadGlassesServed();
 
   Future<Map<String, String>?> _readStatus() async {
     try {
@@ -44,10 +45,32 @@ class _SystemSettingsPageState extends State<SystemSettingsPage> {
                     : () => setState(() {
                           _status = _readStatus();
                           _activity = DispenserStorage.loadActivity();
+                          _glassesServed = DispenserStorage.loadGlassesServed();
                         }),
                 icon: const Icon(Icons.refresh_rounded),
                 label: const Text('Refresh'),
               ),
+            ),
+            FutureBuilder<int>(
+              future: _glassesServed,
+              builder: (context, glasses) {
+                final colors = Theme.of(context).colorScheme;
+                return ListTile(
+                  leading: Icon(Icons.local_drink_outlined, color: colors.primary),
+                  title: const Text('Glasses served'),
+                  subtitle: Text(glasses.hasError
+                      ? 'Could not read the total'
+                      : glasses.data?.toString() ?? 'Loading…'),
+                  subtitleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  tileColor: colors.primary.withValues(alpha: 0.09),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                );
+              },
             ),
             ListTile(
               leading: const Icon(Icons.network_check_rounded),
@@ -127,12 +150,10 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
   late final _load = _loadLocation();
   bool _saving = false;
   String? _saveStatus;
-  List<String> _savedLocation = const [];
 
   Future<void> _loadLocation() async {
     final values = await DispenserStorage.loadLocation();
     if (!mounted || values == null) return;
-    _savedLocation = values;
     for (var index = 0;
         index < _fields.length && index < values.length;
         index++) {
@@ -147,11 +168,9 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
       _saveStatus = null;
     });
     var status = 'Location saved.';
-    var saved = false;
     try {
       await DispenserStorage.saveLocation(values);
       DispenserStorage.record('Installation location saved');
-      saved = true;
     } catch (_) {
       status = 'Could not save the location.';
     }
@@ -159,7 +178,6 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
     setState(() {
       _saving = false;
       _saveStatus = status;
-      if (saved) _savedLocation = values;
     });
   }
 
@@ -182,54 +200,96 @@ class _LocationSettingsPageState extends State<LocationSettingsPage> {
         if (snapshot.hasError) {
           return const Text('Could not load the location.');
         }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (_savedLocation.any((value) => value.isNotEmpty))
-              Card(
-                margin: const EdgeInsets.only(bottom: 16),
-                child: ListTile(
-                  leading: const Icon(Icons.place_outlined),
-                  title: Text(
-                    _savedLocation.first.isEmpty
-                        ? 'Saved location'
-                        : _savedLocation.first,
-                  ),
-                  subtitle: Text(
-                    _savedLocation
-                        .skip(1)
-                        .where((value) => value.isNotEmpty)
-                        .join(', '),
-                  ),
-                ),
-              ),
-            for (var index = 0; index < _fields.length; index++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: TextField(
-                  controller: _fields[index],
-                  enabled: !_saving,
-                  decoration: InputDecoration(
-                    labelText: _labels[index],
-                    border: const OutlineInputBorder(),
-                  ),
-                  onChanged: (_) {
-                    if (_saveStatus != null) setState(() => _saveStatus = null);
-                  },
-                ),
-              ),
-            FilledButton.icon(
-              onPressed: _saving ? null : _saveLocation,
-              icon: const Icon(Icons.save_outlined),
-              label: Text(_saving ? 'Saving…' : 'Save location'),
+        final colors = Theme.of(context).colorScheme;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(colors.primary.withValues(alpha: 0.04), colors.surface),
+            border: Border.all(color: colors.outlineVariant),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final paired = constraints.maxWidth >= 380;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildField(0),
+                    const Divider(height: 1),
+                    _buildField(1),
+                    const Divider(height: 1),
+                    if (paired) ...[
+                      Row(
+                        children: [
+                          Expanded(child: _buildField(2)),
+                          const SizedBox(width: 16),
+                          Expanded(child: _buildField(3)),
+                        ],
+                      ),
+                      const Divider(height: 1),
+                      Row(
+                        children: [
+                          Expanded(child: _buildField(4)),
+                          const SizedBox(width: 16),
+                          Expanded(child: _buildField(5)),
+                        ],
+                      ),
+                    ] else
+                      for (var index = 2; index < _fields.length; index++) ...[
+                        if (index > 2) const Divider(height: 1),
+                        _buildField(index),
+                      ],
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: _saving ? null : _saveLocation,
+                            icon: const Icon(Icons.save_outlined),
+                            label: Text(_saving ? 'Saving…' : 'Save location'),
+                          ),
+                          if (_saveStatus case final status?)
+                            Semantics(liveRegion: true, child: Text(status)),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
-            if (_saveStatus case final status?)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Semantics(liveRegion: true, child: Text(status)),
-              ),
-          ],
+          ),
         );
+      },
+    );
+  }
+
+  Widget _buildField(int index) {
+    final isAddress = index == 1;
+    return TextField(
+      controller: _fields[index],
+      enabled: !_saving,
+      minLines: 1,
+      maxLines: isAddress ? 3 : 1,
+      keyboardType: isAddress ? TextInputType.multiline : TextInputType.text,
+      textInputAction: isAddress
+          ? TextInputAction.newline
+          : index == _fields.length - 1
+              ? TextInputAction.done
+              : TextInputAction.next,
+      decoration: InputDecoration(
+        labelText: _labels[index],
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        border: InputBorder.none,
+        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        isDense: true,
+      ),
+      onChanged: (_) {
+        if (_saveStatus != null) setState(() => _saveStatus = null);
       },
     );
   }
