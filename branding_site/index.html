@@ -7,10 +7,10 @@
   <meta name="description" content="SodaPulse brings water modes, flavors, and custom pour sizes to a touchscreen soda dispenser.">
   <title>SodaPulse | Joy in every pour</title>
   <link rel="icon" href="assets/crystal-logo.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=scroll-flow-1">
-  <script src="site.js?v=scroll-flow-3" defer></script>
+  <link rel="stylesheet" href="styles.css?v=site-fizz-1">
+  <script src="site.js?v=site-fizz-1" defer></script>
 </head>
-<body class="page-home">
+<body id="home" class="page-home">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="frame header-inner">
@@ -19,12 +19,13 @@
         <span>Soda<span>Pulse</span></span>
       </button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="#flavors-and-boosts">Flavors and Boosts</a>
+        <a href="#home" aria-current="page">Home</a>
+        <a href="#explore-flavors" data-open-flavors>Flavors and Boosts</a>
         <a href="#products">Products</a>
         <a href="#customer-stories">Customer Stories</a>
         <a href="#technical-specs">Technical Specs</a>
         <a href="#company">Company</a>
+        <a href="support.html">Support</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
@@ -150,12 +151,13 @@
         <a href="?category=unsweetened#explore-flavors">Unsweetened</a>
         <a href="?category=seasonal#explore-flavors">Seasonal</a>
       </nav>
-      <a class="button button-primary" href="#explore-flavors">Open the card stack</a>
+      <a class="button button-primary" href="#explore-flavors" data-open-flavors>Open the card stack</a>
     </section>
 
     <section id="explore-flavors" class="flavor-section" aria-labelledby="flavor-title">
       <div class="frame section">
         <h2 id="flavor-title">Flavors and Boosts</h2>
+        <a class="flavor-directory-link" href="#flavors-and-boosts">Browse the flavor directory</a>
         <div class="flavor-filters" role="group" aria-label="Filter flavors and boosts" data-flavor-filters hidden>
           <button type="button" data-filter="all" aria-pressed="true">All</button>
           <button type="button" data-filter="flavors" aria-pressed="false">Flavors</button>
@@ -606,7 +608,7 @@
         <nav class="footer-nav" aria-label="SodaPulse resources">
           <a href="#company">About us</a>
           <a href="#products">Water dispensers</a>
-          <a href="#support">Support</a>
+          <a href="support.html">Support</a>
         </nav>
         <div class="footer-pour">
           <p class="eyebrow">Still or sparkling?</p>

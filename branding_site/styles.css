@@ -26,6 +26,40 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; line-height: 1.6; }
+@media (prefers-reduced-motion: no-preference) {
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    animation: ambient-bubble-rise 22s linear infinite;
+  }
+  body::before {
+    background-image:
+      radial-gradient(circle at 4% 74%, #60f3ff24 0 3px, transparent 4px),
+      radial-gradient(circle at 9% 36%, #60f3ff17 0 7px, transparent 8px),
+      radial-gradient(circle at 18% 87%, #b49aff22 0 4px, transparent 5px),
+      radial-gradient(circle at 94% 94%, #ff69bd20 0 8px, transparent 9px);
+    animation-delay: -7s;
+  }
+  body::after {
+    background-image:
+      radial-gradient(circle at 3% 91%, #b49aff22 0 6px, transparent 7px),
+      radial-gradient(circle at 84% 60%, #60f3ff20 0 3px, transparent 4px),
+      radial-gradient(circle at 91% 81%, #b49aff24 0 5px, transparent 6px),
+      radial-gradient(circle at 97% 48%, #60f3ff20 0 4px, transparent 5px);
+    animation-duration: 29s;
+    animation-delay: -16s;
+  }
+}
+@keyframes ambient-bubble-rise {
+  0% { transform: translateY(65vh); opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { transform: translateY(-80vh); opacity: 0; }
+}
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; }
@@ -378,6 +412,7 @@ html { scroll-behavior: smooth; }
   font-size: 1.25rem;
 }
 .flavor-controls button:hover { border-color: var(--cyan); }
+.flavor-directory-link { display: inline-block; margin-top: .8rem; color: var(--cyan); }
 .flavor-directory-group + .flavor-directory-group { margin-top: 2.75rem; }
 .flavor-directory-group:first-of-type { margin-top: 2rem; }
 .flavor-directory-group :is(h2, h3) { font-size: clamp(1.45rem, 3vw, 2.15rem); }
@@ -428,6 +463,9 @@ html { scroll-behavior: smooth; }
   scrollbar-color: var(--violet) var(--surface);
 }
 .flavor-card {
+  cursor: default;
+  user-select: none;
+  caret-color: transparent;
   scroll-snap-align: start;
   display: grid;
   align-content: start;

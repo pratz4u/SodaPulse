@@ -115,10 +115,10 @@ if (homeNav) {
   headerResize.observe(header);
 
   function updateCurrentLink() {
-    const section = location.hash === "#explore-flavors" ? "#flavors-and-boosts" : location.hash;
+    const section = location.hash === "#flavors-and-boosts" ? "#explore-flavors" : location.hash;
     const current = links.find((link) => link.hash && link.hash === section);
     for (const link of links) link.removeAttribute("aria-current");
-    (current || links[0]).setAttribute("aria-current", current ? "location" : "page");
+    (current || links[0]).setAttribute("aria-current", current && current !== links[0] ? "location" : "page");
   }
 
   window.addEventListener("hashchange", updateCurrentLink);
@@ -215,26 +215,29 @@ if (flavorList && flavorControls && flavorFilters) {
     }
 
     applyFlavorLink();
-    const directory = document.querySelector("#flavors-and-boosts");
-    if (directory) {
-      directory.addEventListener("click", (event) => {
-        const link = event.target.closest('a[href^="?"]');
-        if (!link || event.defaultPrevented || event.button !== 0 ||
-            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        const oldURL = location.href;
-        const oldHash = location.hash;
-        history.pushState(null, "", link.href);
-        applyFlavorLink();
-        if (location.hash !== oldHash) {
-          window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL: location.href }));
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest('[data-open-flavors], #flavors-and-boosts a[href^="?"]');
+      if (!link || event.defaultPrevented || event.button !== 0 ||
+          event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const oldURL = location.href;
+      const destination = new URL(link.href);
+      if (link.hasAttribute("data-open-flavors")) {
+        destination.searchParams.delete("flavor");
+        destination.searchParams.delete("category");
+      }
+      if (destination.href !== oldURL) {
+        history.pushState(null, "", destination);
+        if (destination.hash !== new URL(oldURL).hash) {
+          window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL: destination.href }));
         }
-        document.getElementById("explore-flavors").scrollIntoView();
-      });
-      window.addEventListener("popstate", () => {
-        if (location.search !== appliedSearch) applyFlavorLink();
-      });
-    }
+      }
+      applyFlavorLink();
+      document.getElementById("explore-flavors").scrollIntoView();
+    });
+    window.addEventListener("popstate", () => {
+      if (location.search !== appliedSearch) applyFlavorLink();
+    });
     flavorFilters.hidden = false;
     for (const button of filterButtons) {
       button.addEventListener("click", () => filterCards(button.dataset.filter, visibleCards[current]));
