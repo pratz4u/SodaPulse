@@ -347,6 +347,11 @@ html { scroll-behavior: smooth; }
   background: linear-gradient(145deg, color-mix(in srgb, var(--flavor) 14%, var(--surface)), var(--surface) 70%);
 }
 .flavor-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--radius) - .55rem); }
+.flavor-card .boost-icon {
+  padding: 11%;
+  object-fit: contain;
+  background: radial-gradient(ellipse at 62% 42%, #26203e, #0a0b16 76%);
+}
 .flavor-card h3 { padding: .8rem .4rem .4rem; color: var(--flavor); font-size: clamp(1.2rem, 2.15vw, 1.65rem); }
 .flavor-card p { margin-top: .35rem; color: var(--muted); }
 .flavor-back { padding: .5rem; }
