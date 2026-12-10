@@ -1,5 +1,45 @@
 "use strict";
 
+const ambientMotion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+
+function addAmbientBubbles() {
+  if (!ambientMotion.matches || document.querySelector(".ambient-bubbles")) return;
+
+  const palette = ["#60f3ff", "#b49aff", "#ff69bd", "#7cf5bd", "#ffc586", "#76aaff", "#ff9fb0", "#b7f578"];
+  const bubbleCount = 200;
+  const layerCount = 5;
+  const bubblesPerLayer = bubbleCount / layerCount;
+  const field = document.createElement("div");
+  field.className = "ambient-bubbles";
+  field.setAttribute("aria-hidden", "true");
+
+  // Each repeating layer moves together, so 200 bubbles need only five animations.
+  for (let layerIndex = 0; layerIndex < layerCount; layerIndex += 1) {
+    const gradients = [];
+    for (let index = 0; index < bubblesPerLayer; index += 1) {
+      const color = palette[(index + layerIndex) % palette.length];
+      const x = ((index + Math.random()) * 100 / bubblesPerLayer).toFixed(1);
+      const y = (Math.random() * 100).toFixed(1);
+      const radius = 2 + Math.floor(Math.random() ** 2 * 13);
+      const stops = radius < 5
+        ? `${color}28 0 ${radius - 1}px, transparent ${radius}px`
+        : `transparent ${radius - 2}px, ${color}30 ${radius - 1}px, transparent ${radius}px`;
+      gradients.push(`radial-gradient(circle at ${x}% ${y}%, ${stops})`);
+    }
+
+    const layer = document.createElement("div");
+    layer.className = "ambient-bubble-layer";
+    layer.style.backgroundImage = gradients.join(", ");
+    layer.style.setProperty("--bubble-cycle", `${19 + layerIndex * 4}s`);
+    layer.style.setProperty("--bubble-phase", `-${layerIndex * 5}s`);
+    field.append(layer);
+  }
+  document.body.prepend(field);
+}
+
+addAmbientBubbles();
+ambientMotion.addEventListener("change", addAmbientBubbles);
+
 const pourPreview = document.querySelector("[data-pour-preview]");
 if (pourPreview) {
   const modes = {

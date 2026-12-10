@@ -27,55 +27,27 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; line-height: 1.6; }
+.ambient-bubbles { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  body::before,
-  body::after {
-    content: "";
+  .ambient-bubbles {
     position: fixed;
     z-index: 1;
     inset: 0;
+    display: block;
+    overflow: hidden;
     pointer-events: none;
-    background-repeat: no-repeat;
-    animation: ambient-bubble-rise 22s linear infinite;
   }
-  body::before {
-    background-image:
-      radial-gradient(circle at 2% 86%, transparent 4px, #60f3ff32 5px, transparent 6px),
-      radial-gradient(circle at 5% 48%, #b49aff40 0 2px, transparent 3px),
-      radial-gradient(circle at 8% 71%, transparent 9px, #ff69bd32 10px, transparent 11px),
-      radial-gradient(circle at 13% 37%, transparent 3px, #7cf5bd32 4px, transparent 5px),
-      radial-gradient(circle at 17% 94%, #ffc58640 0 1px, transparent 2px),
-      radial-gradient(circle at 23% 58%, transparent 2px, #60f3ff32 3px, transparent 4px),
-      radial-gradient(circle at 72% 92%, #b49aff40 0 2px, transparent 3px),
-      radial-gradient(circle at 80% 39%, transparent 3px, #ff69bd32 4px, transparent 5px),
-      radial-gradient(circle at 86% 78%, transparent 2px, #7cf5bd32 3px, transparent 4px),
-      radial-gradient(circle at 91% 57%, transparent 8px, #ffc58632 9px, transparent 10px),
-      radial-gradient(circle at 96% 88%, transparent 5px, #60f3ff32 6px, transparent 7px),
-      radial-gradient(circle at 98% 33%, #b49aff40 0 2px, transparent 3px);
-    animation-delay: -7s;
-  }
-  body::after {
-    background-image:
-      radial-gradient(circle at 3% 63%, transparent 9px, #ff69bd32 10px, transparent 11px),
-      radial-gradient(circle at 6% 28%, transparent 3px, #7cf5bd32 4px, transparent 5px),
-      radial-gradient(circle at 10% 94%, transparent 6px, #ffc58632 7px, transparent 8px),
-      radial-gradient(circle at 15% 61%, #60f3ff40 0 2px, transparent 3px),
-      radial-gradient(circle at 19% 80%, transparent 4px, #b49aff32 5px, transparent 6px),
-      radial-gradient(circle at 29% 48%, #ff69bd40 0 1px, transparent 2px),
-      radial-gradient(circle at 74% 67%, transparent 2px, #7cf5bd32 3px, transparent 4px),
-      radial-gradient(circle at 82% 95%, transparent 4px, #ffc58632 5px, transparent 6px),
-      radial-gradient(circle at 88% 52%, transparent 6px, #60f3ff32 7px, transparent 8px),
-      radial-gradient(circle at 93% 70%, #b49aff40 0 2px, transparent 3px),
-      radial-gradient(circle at 95% 25%, transparent 4px, #ff69bd32 5px, transparent 6px),
-      radial-gradient(circle at 98% 94%, transparent 10px, #7cf5bd32 11px, transparent 12px);
-    animation-duration: 29s;
-    animation-delay: -16s;
+  .ambient-bubble-layer {
+    position: absolute;
+    inset: -100% 0 0;
+    background-size: 100% 50%;
+    background-repeat: repeat-y;
+    animation: ambient-bubble-rise var(--bubble-cycle) var(--bubble-phase) linear infinite;
   }
 }
 @keyframes ambient-bubble-rise {
-  0% { transform: translateY(65vh); opacity: 0; }
-  20%, 80% { opacity: 1; }
-  100% { transform: translateY(-80vh); opacity: 0; }
+  from { transform: translateY(50%); }
+  to { transform: translateY(0); }
 }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
