@@ -69,8 +69,14 @@
 
     <section id="explore-flavors" class="flavor-section" aria-labelledby="flavor-title">
       <div class="frame section">
-        <h2 id="flavor-title">Explore the flavors</h2>
-        <ul class="flavor-list" role="list">
+        <div class="flavor-heading">
+          <h2 id="flavor-title">Explore the flavors</h2>
+          <div class="flavor-controls" data-flavor-controls hidden>
+            <button type="button" aria-label="Previous flavors" aria-controls="flavor-list" data-flavor-prev>←</button>
+            <button type="button" aria-label="Next flavors" aria-controls="flavor-list" data-flavor-next>→</button>
+          </div>
+        </div>
+        <ul id="flavor-list" class="flavor-list" role="list" aria-labelledby="flavor-title" tabindex="0">
         <li class="flavor-card" style="--flavor: #ffd600">
           <img src="assets/flavors/lemon.jpg" alt="" loading="lazy">
           <div><h3>Lemon</h3><p>Bright citrus zest.</p></div>
@@ -149,7 +155,7 @@
         <article class="comparison-card comparison-featured">
           <h3>SodaPulse</h3>
           <ul role="list">
-            <li><span class="comparison-mark red-check" aria-hidden="true">✓</span>Timely service</li>
+            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Timely service</li>
             <li><span class="comparison-mark check" aria-hidden="true">✓</span>Carbon filtration</li>
             <li><span class="comparison-mark check" aria-hidden="true">✓</span>Dozens of flavor options</li>
             <li><span class="comparison-mark check" aria-hidden="true">✓</span>Hot, cold, &amp; ambient water</li>
@@ -332,15 +338,69 @@
         </form>
       </section>
     </section>
+    <section id="support" class="stack-panel" aria-labelledby="support-title">
+      <div class="frame section info-page">
+        <h2 id="support-title" class="neon-text stack-title">Support</h2>
+        <p class="lead">Find help with your first pour or ask about setting up a dispenser.</p>
+        <div class="info-grid">
+          <article class="info-card">
+            <h3>Get to know your dispenser</h3>
+            <p>Try the water modes and pour sizes before using the touchscreen.</p>
+            <a href="#explore-title">Open the pour preview</a>
+          </article>
+          <article class="info-card">
+            <h3>Ask about installation</h3>
+            <p>Tell us where you plan to install the dispenser and what you need help with.</p>
+            <a href="?topic=installation#contact">Contact our team</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="blog" class="stack-panel" aria-labelledby="blog-title">
+      <div class="frame section info-page">
+        <h2 id="blog-title" class="neon-text stack-title">Blog</h2>
+        <article class="info-card blog-entry">
+          <h3>Still, light sparkling, or sparkling?</h3>
+          <p>Cold still skips the bubbles. Light sparkling gives you a softer fizz, while sparkling delivers the most carbonation. Try the same fruit flavor with each mode to find a pour you enjoy.</p>
+          <a href="#explore-flavors">Explore the flavors</a>
+        </article>
+      </div>
+    </section>
     </div>
   </main>
-  <footer class="site-footer">
-    <div class="frame footer-inner">
-      <a class="brand" href="index.html" aria-label="SodaPulse home">
-        <img src="assets/crystal-logo.png" width="42" height="42" alt="">
-        <span>Soda<span>Pulse</span></span>
-      </a>
-      <p>Smart Soda Dispenser</p>
+  <footer class="site-footer home-footer">
+    <div class="frame footer-content">
+      <div class="footer-columns">
+        <div class="footer-contact">
+          <a class="brand" href="index.html" aria-label="SodaPulse home">
+            <img src="assets/crystal-logo.png" width="56" height="56" alt="">
+            <span>Soda<span>Pulse</span></span>
+          </a>
+          <p>Contact our team directly</p>
+          <span class="footer-sales">sales@sodapulse</span>
+        </div>
+        <nav class="footer-nav" aria-label="SodaPulse resources">
+          <a href="#company">About us</a>
+          <a href="#products">Water dispensers</a>
+          <a href="#support">Support</a>
+          <a href="#blog">Blog</a>
+        </nav>
+        <div class="footer-pour">
+          <p class="eyebrow">Still or sparkling?</p>
+          <h2>What’s your SodaPulse?</h2>
+          <a href="#explore-title">Try the pour preview</a>
+        </div>
+      </div>
+      <div class="footer-social">
+        <h2>What’s the fizz about?</h2>
+        <ul role="list">
+          <li><a href="https://www.linkedin.com/" aria-label="LinkedIn"><img src="assets/social/linkedin.svg" width="20" height="20" alt=""></a></li>
+          <li><a href="https://www.facebook.com/" aria-label="Facebook"><img src="assets/social/facebook.svg" width="20" height="20" alt=""></a></li>
+          <li><a href="https://www.instagram.com/" aria-label="Instagram"><img src="assets/social/instagram.svg" width="20" height="20" alt=""></a></li>
+          <li><a href="https://x.com/" aria-label="X"><img src="assets/social/twitter-x.svg" width="20" height="20" alt=""></a></li>
+        </ul>
+      </div>
     </div>
   </footer>
 </body>

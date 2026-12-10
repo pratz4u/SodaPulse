@@ -81,64 +81,30 @@ if (homeNav) {
   updateCurrentLink();
 }
 
-const proximityMedia = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-if (proximityMedia.matches) {
-  const textElements = [...document.querySelectorAll(
-    "h1, h2, h3, h4, p, a, strong, small, span, label, legend, button, li, dt, dd"
-  )].filter((element) => [...element.childNodes].some(
-    (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()
-  ));
-  const textWeights = new Map(textElements.map(
-    (element) => [element, Number(getComputedStyle(element).fontWeight)]
-  ));
-  const radius = 105;
-  let point;
-  let frame = 0;
-  let active = new Set();
+const flavorList = document.querySelector("#flavor-list");
+const flavorControls = document.querySelector("[data-flavor-controls]");
+if (flavorList && flavorControls) {
+  const previous = flavorControls.querySelector("[data-flavor-prev]");
+  const next = flavorControls.querySelector("[data-flavor-next]");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-  function updateProximity() {
-    frame = 0;
-    const nearby = new Map();
-    if (point) {
-      for (const element of textElements) {
-        const rect = element.getBoundingClientRect();
-        if (!rect.width || !rect.height) continue;
-        const x = Math.max(rect.left - point.x, point.x - rect.right, 0);
-        const y = Math.max(rect.top - point.y, point.y - rect.bottom, 0);
-        const distance = Math.hypot(x, y);
-        if (distance < radius) {
-          nearby.set(element, Math.min(900, textWeights.get(element) + 65 * (1 - distance / radius)));
-        }
-      }
-    }
-    for (const element of active) {
-      if (nearby.has(element)) continue;
-      element.classList.remove("proximity-text");
-      element.style.removeProperty("--proximity-weight");
-    }
-    for (const [element, weight] of nearby) {
-      element.style.setProperty("--proximity-weight", String(Math.round(weight)));
-      element.classList.add("proximity-text");
-    }
-    active = new Set(nearby.keys());
+  function updateFlavorControls() {
+    const max = flavorList.scrollWidth - flavorList.clientWidth;
+    flavorControls.hidden = max <= 1;
+    previous.disabled = flavorList.scrollLeft <= 1;
+    next.disabled = flavorList.scrollLeft >= max - 1;
   }
 
-  function queueProximityUpdate() {
-    if (!frame) frame = requestAnimationFrame(updateProximity);
+  function scrollFlavors(direction) {
+    flavorList.scrollBy({
+      left: direction * flavorList.clientWidth * 0.85,
+      behavior: reduceMotion.matches ? "instant" : "smooth",
+    });
   }
 
-  window.addEventListener("pointermove", (event) => {
-    if (!proximityMedia.matches || event.pointerType === "touch") return;
-    point = { x: event.clientX, y: event.clientY };
-    queueProximityUpdate();
-  }, { passive: true });
-  window.addEventListener("scroll", queueProximityUpdate, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => {
-    point = undefined;
-    queueProximityUpdate();
-  });
-  proximityMedia.addEventListener("change", () => {
-    point = undefined;
-    queueProximityUpdate();
-  });
+  previous.addEventListener("click", () => scrollFlavors(-1));
+  next.addEventListener("click", () => scrollFlavors(1));
+  flavorList.addEventListener("scroll", updateFlavorControls, { passive: true });
+  window.addEventListener("resize", updateFlavorControls);
+  updateFlavorControls();
 }
