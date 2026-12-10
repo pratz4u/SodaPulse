@@ -89,7 +89,9 @@ if (flavorList && flavorControls) {
   const position = flavorControls.querySelector("[data-flavor-position]");
   const cards = [...flavorList.children];
   const total = cards.length;
-  let current = 0;
+  const requestedFlavor = new URLSearchParams(location.search).get("flavor");
+  let current = Math.max(0, cards.findIndex((card) => card.dataset.flavor === requestedFlavor));
+  let swipeStart;
 
   function renderStack() {
     const midpoint = Math.floor(total / 2);
@@ -123,6 +125,23 @@ if (flavorList && flavorControls) {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       rotateFlavors(event.key === "ArrowLeft" ? -1 : 1);
+    });
+    flavorList.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch" && event.isPrimary) {
+        swipeStart = { x: event.clientX, y: event.clientY };
+      }
+    });
+    flavorList.addEventListener("pointerup", (event) => {
+      if (!swipeStart || !event.isPrimary) return;
+      const x = event.clientX - swipeStart.x;
+      const y = event.clientY - swipeStart.y;
+      swipeStart = undefined;
+      if (Math.abs(x) >= 45 && Math.abs(x) > Math.abs(y)) {
+        rotateFlavors(x < 0 ? 1 : -1);
+      }
+    });
+    flavorList.addEventListener("pointercancel", () => {
+      swipeStart = undefined;
     });
   }
 }
