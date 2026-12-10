@@ -274,10 +274,23 @@ html { scroll-behavior: smooth; }
 
 .flavor-section { background: radial-gradient(ellipse at center, #21172f, var(--surface)); }
 .flavor-section h2 { text-align: center; }
-.flavor-controls { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: .65rem; }
-.flavor-controls[hidden] { display: none; }
+.flavor-controls, .flavor-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem; }
+.flavor-controls { margin-top: .65rem; }
+.flavor-filters { margin-top: 1.35rem; }
+.flavor-controls[hidden], .flavor-filters[hidden], .flavor-card[hidden] { display: none; }
+.flavor-filters button, .flavor-details-button {
+  min-height: 2.75rem;
+  padding: .5rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+}
+.flavor-filters button:hover, .flavor-details-button:hover { border-color: var(--cyan); }
+.flavor-filters [aria-pressed="true"] { border-color: var(--cyan); background: #60f3ff17; color: var(--cyan); }
 .flavor-position { min-width: 4.25rem; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
-.flavor-controls button {
+.flavor-controls button:not(.flavor-details-button) {
   width: 2.75rem;
   height: 2.75rem;
   border: 1px solid var(--line);
@@ -287,6 +300,9 @@ html { scroll-behavior: smooth; }
   font-size: 1.25rem;
 }
 .flavor-controls button:hover { border-color: var(--cyan); }
+.flavor-directory-group + .flavor-directory-group { margin-top: 2.75rem; }
+.flavor-directory-group:first-of-type { margin-top: 2rem; }
+.flavor-directory-group h2 { font-size: clamp(1.45rem, 3vw, 2.15rem); }
 .flavor-directory {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -328,9 +344,21 @@ html { scroll-behavior: smooth; }
   background: linear-gradient(145deg, color-mix(in srgb, var(--flavor) 14%, var(--surface)), var(--surface) 70%);
 }
 .flavor-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--radius) - .55rem); }
-.flavor-card > div { padding: 1rem .45rem .55rem; }
-.flavor-card h3 { color: var(--flavor); font-size: clamp(1.2rem, 2.15vw, 1.65rem); }
+.flavor-card h3 { padding: .8rem .4rem .4rem; color: var(--flavor); font-size: clamp(1.2rem, 2.15vw, 1.65rem); }
 .flavor-card p { margin-top: .35rem; color: var(--muted); }
+.boost-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius) - .55rem);
+  background: radial-gradient(circle, color-mix(in srgb, var(--flavor) 26%, var(--bg)), var(--bg) 70%);
+  color: var(--flavor);
+  font-size: clamp(4.5rem, 12vw, 7rem);
+  font-weight: 700;
+}
+.flavor-back { padding: .5rem; }
+.flavor-back span { color: var(--flavor); font-weight: 750; }
+.flavor-back h4 { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.7rem); line-height: 1.1; }
 .flavor-stack {
   --stack-step: clamp(3rem, 13vw, 9rem);
   grid-auto-flow: row;
@@ -356,13 +384,31 @@ html { scroll-behavior: smooth; }
 .flavor-stack .flavor-card[data-stack-offset] { opacity: 1; z-index: 1; }
 .flavor-stack .flavor-card:is([data-stack-offset="-2"], [data-stack-offset="2"]) { --card-scale: .84; filter: brightness(.55); }
 .flavor-stack .flavor-card:is([data-stack-offset="-1"], [data-stack-offset="1"]) { --card-scale: .92; filter: brightness(.75); z-index: 2; }
-.flavor-stack .flavor-card[aria-hidden="true"] > div { visibility: hidden; }
+.flavor-stack .flavor-faces { display: grid; perspective: 65rem; }
+.flavor-stack :is(.flavor-front, .flavor-back) {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  transition: transform .42s ease;
+}
+.flavor-stack .flavor-back {
+  display: grid;
+  align-content: center;
+  gap: .55rem;
+  padding: clamp(.85rem, 3vw, 1.6rem);
+  border-radius: calc(var(--radius) - .55rem);
+  background: color-mix(in srgb, var(--flavor) 11%, var(--surface));
+  transform: rotateY(180deg);
+}
+.flavor-stack .flavor-card[data-flipped] .flavor-front { transform: rotateY(-180deg); }
+.flavor-stack .flavor-card[data-flipped] .flavor-back { transform: rotateY(0deg); }
+.flavor-stack .flavor-card[aria-hidden="true"] h3 { visibility: hidden; }
 .flavor-stack .flavor-card[data-stack-offset="-2"] { --card-shift: calc(-2 * var(--stack-step)); }
 .flavor-stack .flavor-card[data-stack-offset="-1"] { --card-shift: calc(-1 * var(--stack-step)); }
 .flavor-stack .flavor-card[data-stack-offset="1"] { --card-shift: var(--stack-step); }
 .flavor-stack .flavor-card[data-stack-offset="2"] { --card-shift: calc(2 * var(--stack-step)); }
 .flavor-stack .flavor-card[data-stack-offset="0"] {
   opacity: 1;
+  pointer-events: auto;
   z-index: 3;
   box-shadow: 0 .35rem 1.5rem #0007;
 }

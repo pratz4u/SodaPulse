@@ -83,42 +83,97 @@ if (homeNav) {
 
 const flavorList = document.querySelector("#flavor-list");
 const flavorControls = document.querySelector("[data-flavor-controls]");
-if (flavorList && flavorControls) {
+const flavorFilters = document.querySelector("[data-flavor-filters]");
+if (flavorList && flavorControls && flavorFilters) {
   const previous = flavorControls.querySelector("[data-flavor-prev]");
   const next = flavorControls.querySelector("[data-flavor-next]");
   const position = flavorControls.querySelector("[data-flavor-position]");
+  const details = flavorControls.querySelector("[data-flavor-details]");
+  const filterButtons = [...flavorFilters.querySelectorAll("[data-filter]")];
   const cards = [...flavorList.children];
-  const total = cards.length;
   const requestedFlavor = new URLSearchParams(location.search).get("flavor");
-  let current = Math.max(0, cards.findIndex((card) => card.dataset.flavor === requestedFlavor));
+  const requestedCard = cards.find((card) => card.dataset.flavor === requestedFlavor);
+  let visibleCards;
+  let current;
+  let detailsPinned = false;
+  let hoveredCard;
   let swipeStart;
 
+  function updateDetails() {
+    const card = visibleCards[current];
+    const flipped = detailsPinned || hoveredCard === card;
+    card.toggleAttribute("data-flipped", flipped);
+    card.querySelector(".flavor-front").setAttribute("aria-hidden", String(flipped));
+    card.querySelector(".flavor-back").setAttribute("aria-hidden", String(!flipped));
+    details.setAttribute("aria-expanded", String(flipped));
+    details.textContent = flipped ? "Hide details" : "Show details";
+  }
+
   function renderStack() {
+    const total = visibleCards.length;
     const midpoint = Math.floor(total / 2);
-    cards.forEach((card, index) => {
+    detailsPinned = false;
+    hoveredCard = undefined;
+    cards.forEach((card) => {
+      const index = visibleCards.indexOf(card);
+      card.hidden = index < 0;
+      card.removeAttribute("data-flipped");
+      card.querySelector(".flavor-front").removeAttribute("aria-hidden");
+      card.querySelector(".flavor-back").setAttribute("aria-hidden", "true");
       const offset = (index - current + total + midpoint) % total - midpoint;
-      if (Math.abs(offset) <= 2) {
+      if (index >= 0 && Math.abs(offset) <= 2) {
         card.dataset.stackOffset = String(offset);
       } else {
         delete card.dataset.stackOffset;
       }
-      if (offset === 0) card.removeAttribute("aria-hidden");
+      if (index === current) card.removeAttribute("aria-hidden");
       else card.setAttribute("aria-hidden", "true");
     });
-    const title = cards[current].querySelector("h3").textContent;
+    const title = visibleCards[current].querySelector("h3").textContent;
     position.textContent = `${current + 1} / ${total}`;
-    position.setAttribute("aria-label", `${title}, flavor ${current + 1} of ${total}`);
+    position.setAttribute("aria-label", `${title}, card ${current + 1} of ${total}`);
+    updateDetails();
+  }
+
+  function filterCards(category, cardToShow) {
+    visibleCards = category === "all" ? cards : cards.filter((card) => card.dataset.category === category);
+    current = Math.max(0, visibleCards.indexOf(cardToShow));
+    for (const button of filterButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.filter === category));
+    }
+    renderStack();
   }
 
   function rotateFlavors(direction) {
+    const total = visibleCards.length;
     current = (current + direction + total) % total;
     renderStack();
   }
 
-  if (total > 1) {
-    renderStack();
+  if (cards.length > 1) {
     flavorList.classList.add("flavor-stack");
+    filterCards(requestedCard?.dataset.category || "all", requestedCard);
     flavorControls.hidden = false;
+    flavorFilters.hidden = false;
+    for (const button of filterButtons) {
+      button.addEventListener("click", () => filterCards(button.dataset.filter, visibleCards[current]));
+    }
+    details.addEventListener("click", () => {
+      detailsPinned = !detailsPinned;
+      updateDetails();
+    });
+    for (const card of cards) {
+      card.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "mouse" || card !== visibleCards[current]) return;
+        hoveredCard = card;
+        updateDetails();
+      });
+      card.addEventListener("pointerleave", () => {
+        if (hoveredCard !== card) return;
+        hoveredCard = undefined;
+        updateDetails();
+      });
+    }
     previous.addEventListener("click", () => rotateFlavors(-1));
     next.addEventListener("click", () => rotateFlavors(1));
     flavorList.addEventListener("keydown", (event) => {

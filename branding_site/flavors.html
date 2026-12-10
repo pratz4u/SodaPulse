@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0b15">
-  <meta name="description" content="Browse all 14 SodaPulse flavors and open any flavor in the homepage card stack.">
-  <title>Explore the flavors | SodaPulse</title>
+  <meta name="description" content="Browse SodaPulse flavors, SodaBoosts, and SodaPop, and open any card in the homepage stack.">
+  <title>Flavors and Boosts | SodaPulse</title>
   <link rel="icon" href="assets/crystal-logo.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=flavor-stack-2">
-  <script src="site.js?v=flavor-stack-2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=flavors-boosts-1">
+  <script src="site.js?v=flavors-boosts-1" defer></script>
 </head>
 <body class="page-information">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,7 +21,7 @@
       <nav class="site-nav" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="index.html#products">Products</a>
-        <a href="flavors.html" aria-current="page">Explore the flavors</a>
+        <a href="flavors.html" aria-current="page">Flavors and Boosts</a>
         <a href="index.html#customer-stories">Customer Stories</a>
         <a href="index.html#technical-specs">Technical Specs</a>
         <a href="index.html#company">Company</a>
@@ -31,25 +31,43 @@
   </header>
   <main id="main">
     <section class="frame section info-page" aria-labelledby="catalog-title">
-      <h1 id="catalog-title" class="neon-text">Explore the flavors</h1>
-      <p class="lead">Choose a flavor to open its card on the homepage.</p>
-      <ul class="flavor-directory" role="list">
-        <li><a href="index.html?flavor=lemon#explore-flavors">Lemon</a></li>
-        <li><a href="index.html?flavor=cucumber#explore-flavors">Cucumber</a></li>
-        <li><a href="index.html?flavor=watermelon#explore-flavors">Watermelon</a></li>
-        <li><a href="index.html?flavor=grapefruit#explore-flavors">Grapefruit</a></li>
-        <li><a href="index.html?flavor=guava#explore-flavors">Guava</a></li>
-        <li><a href="index.html?flavor=blood-orange#explore-flavors">Blood Orange</a></li>
-        <li><a href="index.html?flavor=peach-mango#explore-flavors">Peach Mango</a></li>
-        <li><a href="index.html?flavor=black-cherry#explore-flavors">Black Cherry</a></li>
-        <li><a href="index.html?flavor=coconut#explore-flavors">Coconut</a></li>
-        <li><a href="index.html?flavor=blueberry-fizz#explore-flavors">Blueberry Fizz</a></li>
-        <li><a href="index.html?flavor=root-beer#explore-flavors">Root Beer</a></li>
-        <li><a href="index.html?flavor=orange-cream#explore-flavors">Orange Cream</a></li>
-        <li><a href="index.html?flavor=strawberry-lemongrass#explore-flavors">Strawberry Lemongrass</a></li>
-        <li><a href="index.html?flavor=lime-mint#explore-flavors">Lime Mint</a></li>
-      </ul>
-      <a class="button button-primary" href="index.html#explore-flavors">Open the flavor stack</a>
+      <h1 id="catalog-title" class="neon-text">Flavors and Boosts</h1>
+      <p class="lead">Choose a flavor or boost to open its card on the homepage.</p>
+      <section class="flavor-directory-group" aria-labelledby="directory-flavors">
+        <h2 id="directory-flavors">Flavors</h2>
+        <ul class="flavor-directory" role="list">
+          <li><a href="index.html?flavor=lemon#explore-flavors">Lemon</a></li>
+          <li><a href="index.html?flavor=cucumber#explore-flavors">Cucumber</a></li>
+          <li><a href="index.html?flavor=watermelon#explore-flavors">Watermelon</a></li>
+          <li><a href="index.html?flavor=grapefruit#explore-flavors">Grapefruit</a></li>
+          <li><a href="index.html?flavor=guava#explore-flavors">Guava</a></li>
+          <li><a href="index.html?flavor=blood-orange#explore-flavors">Blood Orange</a></li>
+          <li><a href="index.html?flavor=peach-mango#explore-flavors">Peach Mango</a></li>
+          <li><a href="index.html?flavor=black-cherry#explore-flavors">Black Cherry</a></li>
+          <li><a href="index.html?flavor=coconut#explore-flavors">Coconut</a></li>
+          <li><a href="index.html?flavor=strawberry-lemongrass#explore-flavors">Strawberry Lemongrass</a></li>
+        </ul>
+      </section>
+      <section class="flavor-directory-group" aria-labelledby="directory-sodaboosts">
+        <h2 id="directory-sodaboosts">SodaBoosts</h2>
+        <ul class="flavor-directory" role="list">
+          <li><a href="index.html?flavor=vitamin-boost#explore-flavors">Vitamin Boost</a></li>
+          <li><a href="index.html?flavor=focus-blend#explore-flavors">Focus Blend</a></li>
+          <li><a href="index.html?flavor=electrolytes#explore-flavors">Electrolytes</a></li>
+          <li><a href="index.html?flavor=energy-boost#explore-flavors">Energy Boost</a></li>
+        </ul>
+      </section>
+      <section class="flavor-directory-group" aria-labelledby="directory-sodapop">
+        <h2 id="directory-sodapop">SodaPop</h2>
+        <ul class="flavor-directory" role="list">
+          <li><a href="index.html?flavor=blueberry-fizz#explore-flavors">Blueberry Fizz</a></li>
+          <li><a href="index.html?flavor=root-beer#explore-flavors">Root Beer</a></li>
+          <li><a href="index.html?flavor=orange-cream#explore-flavors">Orange Cream</a></li>
+          <li><a href="index.html?flavor=lime-mint#explore-flavors">Lime Mint</a></li>
+        </ul>
+      </section>
+
+      <a class="button button-primary" href="index.html#explore-flavors">Open the card stack</a>
     </section>
   </main>
   <footer class="site-footer">
