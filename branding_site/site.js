@@ -114,6 +114,20 @@ if (homeNav) {
   const headerResize = new ResizeObserver(updateAnchorOffset);
   headerResize.observe(header);
 
+  const initialHash = location.hash;
+  const initialTarget = document.getElementById(initialHash.slice(1));
+  if (initialTarget) {
+    window.addEventListener("load", async () => {
+      await document.fonts.ready;
+      if (location.hash !== initialHash) return;
+      const headingTop = initialTarget.getBoundingClientRect().top;
+      const headerBottom = header.getBoundingClientRect().bottom;
+      if (headingTop < headerBottom - 48 || headingTop > headerBottom + 96) return;
+      updateAnchorOffset();
+      initialTarget.scrollIntoView({ behavior: "instant" });
+    }, { once: true });
+  }
+
   function updateCurrentLink() {
     const section = location.hash === "#explore-flavors" ? "#flavors-and-boosts" : location.hash;
     const current = links.find((link) => link.hash && link.hash === section);
