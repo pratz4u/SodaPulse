@@ -86,25 +86,43 @@ const flavorControls = document.querySelector("[data-flavor-controls]");
 if (flavorList && flavorControls) {
   const previous = flavorControls.querySelector("[data-flavor-prev]");
   const next = flavorControls.querySelector("[data-flavor-next]");
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const position = flavorControls.querySelector("[data-flavor-position]");
+  const cards = [...flavorList.children];
+  const total = cards.length;
+  let current = 0;
 
-  function updateFlavorControls() {
-    const max = flavorList.scrollWidth - flavorList.clientWidth;
-    flavorControls.hidden = max <= 1;
-    previous.disabled = flavorList.scrollLeft <= 1;
-    next.disabled = flavorList.scrollLeft >= max - 1;
+  function renderStack() {
+    const midpoint = Math.floor(total / 2);
+    cards.forEach((card, index) => {
+      const offset = (index - current + total + midpoint) % total - midpoint;
+      if (Math.abs(offset) <= 2) {
+        card.dataset.stackOffset = String(offset);
+      } else {
+        delete card.dataset.stackOffset;
+      }
+      if (offset === 0) card.removeAttribute("aria-hidden");
+      else card.setAttribute("aria-hidden", "true");
+    });
+    const title = cards[current].querySelector("h3").textContent;
+    position.textContent = `${current + 1} / ${total}`;
+    position.setAttribute("aria-label", `${title}, flavor ${current + 1} of ${total}`);
   }
 
-  function scrollFlavors(direction) {
-    flavorList.scrollBy({
-      left: direction * flavorList.clientWidth * 0.85,
-      behavior: reduceMotion.matches ? "instant" : "smooth",
+  function rotateFlavors(direction) {
+    current = (current + direction + total) % total;
+    renderStack();
+  }
+
+  if (total > 1) {
+    renderStack();
+    flavorList.classList.add("flavor-stack");
+    flavorControls.hidden = false;
+    previous.addEventListener("click", () => rotateFlavors(-1));
+    next.addEventListener("click", () => rotateFlavors(1));
+    flavorList.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      rotateFlavors(event.key === "ArrowLeft" ? -1 : 1);
     });
   }
-
-  previous.addEventListener("click", () => scrollFlavors(-1));
-  next.addEventListener("click", () => scrollFlavors(1));
-  flavorList.addEventListener("scroll", updateFlavorControls, { passive: true });
-  window.addEventListener("resize", updateFlavorControls);
-  updateFlavorControls();
 }
