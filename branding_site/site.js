@@ -1,5 +1,37 @@
 "use strict";
 
+const menuToggle = document.querySelector(".nav-toggle");
+if (menuToggle) {
+  const header = menuToggle.closest(".site-header");
+  const nav = document.getElementById(menuToggle.getAttribute("aria-controls"));
+  const compactMenu = window.matchMedia("(max-width: 42rem), (max-width: 60rem) and (max-height: 32rem)");
+
+  function closeMenu(restoreFocus = false) {
+    if (menuToggle.getAttribute("aria-expanded") !== "true") return;
+    menuToggle.setAttribute("aria-expanded", "false");
+    if (restoreFocus) menuToggle.focus({ preventScroll: true });
+  }
+
+  menuToggle.parentElement.classList.add("has-compact-menu");
+  menuToggle.hidden = false;
+  menuToggle.addEventListener("click", () => {
+    if (menuToggle.getAttribute("aria-expanded") === "true") closeMenu();
+    else menuToggle.setAttribute("aria-expanded", "true");
+  });
+  nav.addEventListener("click", (event) => {
+    if (event.target.closest("a")) closeMenu(event.detail === 0);
+  });
+  document.addEventListener("click", (event) => {
+    if (!header.contains(event.target)) closeMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu(true);
+  });
+  compactMenu.addEventListener("change", () => closeMenu());
+  window.addEventListener("pageshow", () => closeMenu());
+}
+
+const compactEffects = window.matchMedia("(max-width: 42rem), (pointer: coarse)");
 const ambientMotion = window.matchMedia("(prefers-reduced-motion: no-preference)");
 
 function addAmbientBubbles() {
@@ -7,29 +39,42 @@ function addAmbientBubbles() {
 
   const palette = ["#60f3ff", "#b49aff", "#ff69bd", "#7cf5bd", "#ffc586", "#76aaff", "#ff9fb0", "#b7f578"];
   const bubbleCount = 200;
-  const layerCount = 5;
+  const layerCount = compactEffects.matches ? 2 : 5;
   const bubblesPerLayer = bubbleCount / layerCount;
   const field = document.createElement("div");
   field.className = "ambient-bubbles";
   field.setAttribute("aria-hidden", "true");
 
-  // Each repeating layer moves together, so 200 bubbles need only five animations.
+  const tile = document.createElement("canvas");
+  const scale = Math.min(1, 960 / Math.max(window.innerWidth, window.innerHeight));
+  tile.width = Math.ceil(window.innerWidth * scale);
+  tile.height = Math.ceil(window.innerHeight * scale);
+  const context = tile.getContext("2d");
+  if (!context) return;
+
+  // Paint each tile once, then let CSS move the tiles together.
   for (let layerIndex = 0; layerIndex < layerCount; layerIndex += 1) {
-    const gradients = [];
+    context.clearRect(0, 0, tile.width, tile.height);
     for (let index = 0; index < bubblesPerLayer; index += 1) {
       const color = palette[(index + layerIndex) % palette.length];
-      const x = ((index + Math.random()) * 100 / bubblesPerLayer).toFixed(1);
-      const y = (Math.random() * 100).toFixed(1);
-      const radius = 2 + Math.floor(Math.random() ** 2 * 13);
-      const stops = radius < 5
-        ? `${color}28 0 ${radius - 1}px, transparent ${radius}px`
-        : `transparent ${radius - 2}px, ${color}30 ${radius - 1}px, transparent ${radius}px`;
-      gradients.push(`radial-gradient(circle at ${x}% ${y}%, ${stops})`);
+      const x = (index + Math.random()) * tile.width / bubblesPerLayer;
+      const radius = (2 + Math.random() ** 2 * 13) * scale;
+      const y = radius + Math.random() * (tile.height - 2 * radius);
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      if (radius < 5 * scale) {
+        context.fillStyle = `${color}28`;
+        context.fill();
+      } else {
+        context.strokeStyle = `${color}30`;
+        context.lineWidth = Math.max(1, scale);
+        context.stroke();
+      }
     }
 
     const layer = document.createElement("div");
     layer.className = "ambient-bubble-layer";
-    layer.style.backgroundImage = gradients.join(", ");
+    layer.style.backgroundImage = `url("${tile.toDataURL()}")`;
     layer.style.setProperty("--bubble-cycle", `${19 + layerIndex * 4}s`);
     layer.style.setProperty("--bubble-phase", `-${layerIndex * 5}s`);
     field.append(layer);
@@ -348,13 +393,17 @@ const splashScreen = document.querySelector(".splash-screen");
 if (splashScreen) {
   const splashMotion = window.matchMedia("(prefers-reduced-motion: no-preference)");
   let splashFrame = 0;
+  let lastProgress;
 
   function updateSplash() {
     splashFrame = 0;
     if (!splashMotion.matches) return;
     const { top, height } = splashScreen.getBoundingClientRect();
     const progress = Math.max(0, Math.min(1, (window.innerHeight - top) / (window.innerHeight + height)));
-    splashScreen.style.setProperty("--soda-progress", progress.toFixed(3));
+    const nextProgress = progress.toFixed(3);
+    if (nextProgress === lastProgress) return;
+    lastProgress = nextProgress;
+    splashScreen.style.setProperty("--soda-progress", nextProgress);
   }
 
   function scheduleSplashUpdate() {
