@@ -358,7 +358,38 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
 .form-status { color: var(--cyan); font-size: .9rem; }
 .form-status:empty { display: none; }
 
+.page-information main {
+  min-height: 66vh;
+  background: radial-gradient(ellipse at 12% 15%, #60f3ff13, transparent 50%),
+    radial-gradient(ellipse at 88% 80%, #ff69bd13, transparent 46%);
+}
+.info-page .lead { margin-top: 1.2rem; max-width: 44rem; }
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.info-card {
+  display: grid;
+  align-content: start;
+  gap: .9rem;
+  padding: clamp(1.2rem, 4vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.info-card h2 { font-size: clamp(1.55rem, 3.5vw, 2.6rem); }
+.info-card p, .info-card dd, .info-note { color: var(--muted); }
+.info-card a { color: var(--cyan); justify-self: start; }
+.info-card dl { margin: 0; }
+.info-card dt { font-weight: 750; }
+.info-card dd { margin: 0 0 .75rem; }
+.info-note { margin-top: 1.2rem; }
+
 @media (max-width: 52rem) {
+  .header-inner { flex-wrap: wrap; padding-block: .65rem; }
+  .site-nav { flex-wrap: wrap; }
   .hero-picture { left: 24%; }
   .hero-picture::after { background: linear-gradient(90deg, #0c0c17, #0c0c1770 35%, transparent 73%); }
   .product-intro, .contact-layout { gap: 1.5rem; }
@@ -379,7 +410,7 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
   .hero h1 { font-size: clamp(3.35rem, 13.5vw, 5.7rem); }
   .hero h1 br { display: none; }
   .hero h1 .neon-text { display: inline-block; }
-  .product-intro, .contact-layout, .feature-grid, .pour-builder { grid-template-columns: 1fr; }
+  .product-intro, .contact-layout, .feature-grid, .pour-builder, .info-grid { grid-template-columns: 1fr; }
   .image-card { min-height: 20rem; }
   .builder-display { border-left: 0; border-top: 1px solid var(--line); }
   .logo-grid { gap: .6rem; }
