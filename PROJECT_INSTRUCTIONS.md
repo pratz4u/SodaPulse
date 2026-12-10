@@ -27,7 +27,7 @@ The repository contains the Flutter dispenser app and the public [SodaPulse bran
    | To change | Edit |
    | --- | --- |
    | Home content and hero image | `branding_site/index.html` |
-   | Product details, preview controls, and logo gallery | `branding_site/products.html` |
+   | Product details, preview controls, and splash screen | `branding_site/products.html` |
    | Contact fields, topics, and recipient | `branding_site/contact.html` |
    | Colors, type, spacing, and responsive layouts | `branding_site/styles.css` |
    | Preview behavior and email draft handling | `branding_site/site.js` |

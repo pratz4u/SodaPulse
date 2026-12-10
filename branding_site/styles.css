@@ -124,7 +124,7 @@ h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -.03em; }
 }
 .hero-inner { min-height: clamp(34rem, 59vw, 43rem); display: flex; align-items: center; }
 .hero-copy { padding-block: 3rem; max-width: 36rem; }
-.hero h1 { font-size: clamp(4rem, 8.5vw, 8.25rem); }
+.hero h1 { font-size: clamp(4rem, 7.5vw, 7.5rem); }
 .hero .lead { margin-top: 1.5rem; max-width: 24rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
 .button {
@@ -169,8 +169,8 @@ h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -.03em; }
 .stats div:nth-child(3) strong { color: var(--pink); }
 .stats small { font-size: .62em; }
 .stats span, .hint { color: var(--muted); font-size: .875rem; }
-.feature-grid, .logo-grid { display: grid; gap: 1rem; margin-top: 1.75rem; }
-.feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.section-lead { margin-top: 1rem; }
+.feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.75rem; }
 .image-card, .product-photo, .contact-photo {
   overflow: hidden;
   border: 1px solid var(--line);
@@ -189,6 +189,47 @@ h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -.03em; }
 }
 .image-card > div { padding: clamp(1.15rem, 3vw, 2rem); }
 .image-card p { margin-top: .45rem; color: #e4e2ef; max-width: 28rem; }
+
+.flavor-section { background: radial-gradient(ellipse at center, #21172f, var(--surface)); }
+.flavor-section h2 { text-align: center; }
+.flavor-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  max-width: 62rem;
+  margin: 2rem auto 0;
+  padding: 0;
+  list-style: none;
+  background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
+}
+.flavor-card {
+  display: flex;
+  align-items: center;
+  gap: clamp(.8rem, 3vw, 1.5rem);
+  width: min(calc(50% - 1rem), 29rem);
+  padding: .7rem;
+  border: 1px solid color-mix(in srgb, var(--flavor) 46%, var(--line));
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--flavor) 12%, var(--surface)), var(--surface));
+}
+.flavor-card:nth-child(odd) { justify-self: end; margin-right: calc(50% + 1rem); flex-direction: row-reverse; text-align: right; }
+.flavor-card:nth-child(even) { justify-self: start; margin-left: calc(50% + 1rem); }
+.flavor-card img { width: clamp(5.5rem, 11vw, 8rem); aspect-ratio: 1; object-fit: cover; border-radius: 15px; flex: none; }
+.flavor-card h3 { color: var(--flavor); }
+.flavor-card p { margin-top: .35rem; color: var(--muted); }
+.steps-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  list-style-position: inside;
+  margin: 1.75rem 0;
+  padding: 0;
+}
+.steps-list li { padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.steps-list li::marker { color: var(--cyan); font: 800 1.25rem var(--display); }
+.steps-list h3 { display: inline; }
+.steps-list p { color: var(--muted); margin-top: .65rem; }
+#explore-title { scroll-margin-top: 10rem; }
 
 .page-products main, .page-contact main {
   background: radial-gradient(ellipse at 15% 25%, #56edff12, transparent 43%),
@@ -303,21 +344,38 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
 .pour-result { display: grid; text-align: center; gap: .2rem; }
 .pour-result strong { color: var(--drink); font-size: 1.12rem; }
 .pour-result span { color: var(--muted); }
-.identity { padding-top: 0; }
-.logo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.logo-tile {
-  aspect-ratio: 1.55;
+.splash-section { padding-bottom: clamp(3.5rem, 8vw, 7rem); }
+.splash-screen {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  place-items: center;
-  overflow: hidden;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 27rem);
+  place-content: center;
+  align-items: center;
+  gap: clamp(1rem, 5vw, 4rem);
+  min-height: 28rem;
+  margin-top: 1.75rem;
+  padding: clamp(1rem, 5vw, 4rem);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #14171d;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
 }
-.logo-neon img { height: 100%; width: 100%; object-fit: contain; }
-.logo-aqua { background: #000; }
-.logo-light { background: #fff; }
-.logo-grid figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
+.splash-screen::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #110c1d35, #110c1dbf, #110c1d35),
+    url("assets/fizz-pour.jpg") left center / 50% auto no-repeat,
+    url("assets/booster-bottle.jpg") right center / 50% auto no-repeat;
+}
+.splash-logo { width: 100%; border-radius: var(--radius); box-shadow: 0 0 2.5rem #b49aff55; }
+.splash-guide { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--violet); border-radius: var(--radius); background: #191225f5; }
+.splash-guide ol { margin-bottom: 0; padding-left: 1.35rem; }
+.splash-guide li + li { margin-top: .75rem; }
+.splash-guide li::marker { color: var(--cyan); }
+.splash-guide li span { display: block; color: var(--muted); }
 
 .contact-layout { align-items: start; }
 .email-link { display: inline-block; margin-bottom: 1.5rem; color: var(--cyan); overflow-wrap: anywhere; }
@@ -413,8 +471,12 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
   .product-intro, .contact-layout, .feature-grid, .pour-builder, .info-grid { grid-template-columns: 1fr; }
   .image-card { min-height: 20rem; }
   .builder-display { border-left: 0; border-top: 1px solid var(--line); }
-  .logo-grid { gap: .6rem; }
-  .logo-grid figcaption { font-size: .8rem; }
+  .flavor-list { background: none; }
+  .flavor-card { width: min(calc(100% - 1rem), 29rem); }
+  .flavor-card:nth-child(odd), .flavor-card:nth-child(even) { margin-inline: 0; }
+  .steps-list, .splash-screen { grid-template-columns: minmax(0, 1fr); }
+  .splash-logo { width: min(55%, 11rem); justify-self: center; }
+  .splash-screen::before { background: linear-gradient(#110c1d40, #110c1dbf), url("assets/fizz-pour.jpg") center / cover; }
   .contact-photo { display: none; }
 }
 

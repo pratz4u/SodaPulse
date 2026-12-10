@@ -5,7 +5,7 @@ Open `index.html` in a browser, or serve this folder with any static web server.
 | File | Edit here |
 | --- | --- |
 | `index.html` | Home page, imagery, and product overview |
-| `products.html` | Product details, preview options, and brand artwork |
+| `products.html` | Product details, pour preview, and splash screen |
 | `contact.html` | Inquiry fields and recipient email |
 | `styles.css` | Neon palette, typography, and responsive layouts |
 | `site.js` | Water mode preview and contact email draft |
