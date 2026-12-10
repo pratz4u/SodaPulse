@@ -29,6 +29,17 @@ if (pourPreview) {
 const contactForm = document.querySelector("[data-contact-form]");
 if (contactForm) {
   const action = contactForm.getAttribute("action");
+  const recipient = action.slice("mailto:".length);
+  const emailEnabled = recipient.includes("@") && !recipient.toLowerCase().endsWith(".example");
+  const emailLink = document.querySelector("[data-contact-email]");
+  emailLink.textContent = recipient;
+  if (emailEnabled) {
+    emailLink.href = action;
+    contactForm.querySelector('button[type="submit"]').disabled = false;
+    contactForm.querySelector("[data-contact-hint]").textContent =
+      "Your email app opens a draft. Review and send it from there.";
+  }
+
   const topic = contactForm.elements.namedItem("topic");
   const status = contactForm.querySelector("[data-form-status]");
   const topicFromLink = new URLSearchParams(location.search).get("topic");
@@ -39,6 +50,7 @@ if (contactForm) {
 
   contactForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (!emailEnabled) return;
     const fields = new FormData(contactForm);
     const topicLabel = topic.selectedOptions[0].textContent.trim();
     const subject = `SodaPulse · ${topicLabel}`;

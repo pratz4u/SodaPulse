@@ -5,12 +5,12 @@ Open `index.html` in a browser, or serve this folder with any static web server.
 | File | Edit here |
 | --- | --- |
 | `index.html` | Home page, imagery, and product overview |
-| `products.html` | Product details, pour preview, and splash screen |
+| `products.html` | Product details, preview options, and brand artwork |
 | `contact.html` | Inquiry fields and recipient email |
-| `styles.css` | Color palette, typography, and responsive layouts |
+| `styles.css` | Neon palette, typography, and responsive layouts |
 | `site.js` | Water mode preview and contact email draft |
 
-The contact page uses `contact@sodapulse.in`. The inquiry form opens a draft in the visitor’s email app. See the [project instructions](../PROJECT_INSTRUCTIONS.md) for launch and maintenance steps.
+The contact page uses the placeholder `contact@sodapulse.example`. The form enables email drafts when its `mailto:` address is changed to a real inbox. See the [project instructions](../PROJECT_INSTRUCTIONS.md) for launch and maintenance steps.
 
 For a local preview with Python, open a terminal in this folder and run `python -m http.server 8000`. Open `http://localhost:8000`.
 

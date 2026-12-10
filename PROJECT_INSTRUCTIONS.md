@@ -27,7 +27,7 @@ The repository contains the Flutter dispenser app and the public [SodaPulse bran
    | To change | Edit |
    | --- | --- |
    | Home content and hero image | `branding_site/index.html` |
-   | Product details, preview controls, and splash screen | `branding_site/products.html` |
+   | Product details, preview controls, and logo gallery | `branding_site/products.html` |
    | Contact fields, topics, and recipient | `branding_site/contact.html` |
    | Colors, type, spacing, and responsive layouts | `branding_site/styles.css` |
    | Preview behavior and email draft handling | `branding_site/site.js` |
@@ -42,7 +42,7 @@ The repository contains the Flutter dispenser app and the public [SodaPulse bran
 
    Open `http://localhost:8000`. If Node.js is installed, run `node --check branding_site/site.js` after JavaScript edits.
 4. Check Home, Products, and Contact on a desktop and a narrow phone viewport. Verify navigation, images, keyboard focus, and the water mode and volume controls in the product preview.
-5. The contact page uses `contact@sodapulse.in`. When the inbox changes, update the form’s `mailto:` action and the visible email link in `branding_site/contact.html`. Confirm that the form opens a draft with the right recipient, subject, and message. Visitors send the draft from their email app. Direct submission from the browser requires a separate form service or backend.
+5. Keep `contact@sodapulse.example` while the form is in preview. For launch, update the form’s `action="mailto:…"` in `branding_site/contact.html` to a monitored inbox and update the fallback address text on the same page. Confirm that the form opens a draft with the right recipient, subject, and message. Visitors send the draft from their email app. Direct submission from the browser requires a separate form service or backend.
 6. Commit and merge the changes into `main` using the workflow below. In GitHub, check **Actions → Deploy SodaPulse branding** and verify the public pages after the run succeeds. GitHub Pages publishes only `branding_site/`. A workflow can also be run manually from **Actions → Deploy SodaPulse branding → Run workflow**, with `main` selected. If deployment has been disabled, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
 
 ## Update the Flutter app

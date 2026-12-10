@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ee">
+  <meta name="theme-color" content="#0b0b15">
   <meta name="description" content="Reach out about SodaPulse products, installations, and partnerships.">
   <title>Contact | SodaPulse</title>
   <link rel="icon" href="assets/neon-logo.png" type="image/png">
@@ -29,12 +29,12 @@
     <section class="frame section contact-layout" aria-labelledby="contact-title">
       <div class="contact-intro">
         <p class="eyebrow"><span class="pulse-dot"></span> Contact SodaPulse</p>
-        <h1 id="contact-title">Let’s talk <span class="accent-text">fizz.</span></h1>
+        <h1 id="contact-title">Let’s talk <span class="neon-text">fizz.</span></h1>
         <p class="lead">Ask about the dispenser, an installation, or working with SodaPulse.</p>
-        <a class="email-link" href="mailto:contact@sodapulse.in">contact@sodapulse.in</a>
+        <a class="email-link" data-contact-email>contact@sodapulse.example</a>
         <img class="contact-photo" src="assets/booster-bottle.jpg" alt="Chilled SodaPulse bottle lit by pink and cyan neon" fetchpriority="high">
       </div>
-      <form class="contact-form" action="mailto:contact@sodapulse.in" method="post" enctype="text/plain" data-contact-form>
+      <form class="contact-form" action="mailto:contact@sodapulse.example" method="post" enctype="text/plain" data-contact-form>
         <h2>Send an inquiry</h2>
         <div class="form-grid">
           <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
@@ -50,18 +50,15 @@
           </select>
         </label>
         <label>Message<textarea name="message" rows="5" maxlength="1500" required></textarea></label>
-        <button class="button button-primary" type="submit">Open email draft</button>
-        <p class="hint">Your email app opens a draft. Review and send it from there.</p>
+        <button class="button button-primary" type="submit" disabled>Open email draft</button>
+        <p class="hint" data-contact-hint>Inquiries will open when SodaPulse launches. The address shown is a placeholder.</p>
         <p class="form-status" role="status" data-form-status></p>
       </form>
     </section>
   </main>
   <footer class="site-footer">
     <div class="frame footer-inner">
-      <a class="brand" href="index.html" aria-label="SodaPulse home">
-        <img src="assets/neon-logo.png" width="42" height="42" alt="">
-        <span>Soda<span>Pulse</span></span>
-      </a>
+      <a class="brand" href="index.html" aria-label="SodaPulse home">Soda<span>Pulse</span></a>
       <p>Smart Soda Dispenser</p>
     </div>
   </footer>
