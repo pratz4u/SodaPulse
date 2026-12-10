@@ -85,6 +85,26 @@ h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -.03em; }
   border-bottom: 1px solid #ffffff14;
   backdrop-filter: blur(16px);
 }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .page-home .site-header::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 3px;
+      pointer-events: none;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+      box-shadow: 0 0 .65rem #60f3ff66;
+      transform-origin: left;
+      animation: page-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes page-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 .header-inner, .footer-inner {
   min-height: 5rem;
   display: flex;
@@ -211,7 +231,7 @@ h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -.03em; }
 .footer-social img { filter: invert(1); }
 
 html { scroll-behavior: smooth; }
-#main, #explore-flavors, #flavors-and-boosts, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: 10.5rem; }
+#main, #explore-flavors, #flavors-and-boosts, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: var(--anchor-offset, 10.5rem); }
 
 .scroll-stack { border-top: 1px solid var(--line); }
 .stack-panel {
@@ -247,7 +267,7 @@ html { scroll-behavior: smooth; }
 }
 
 @media (min-width: 70rem) {
-  #main, #explore-flavors, #flavors-and-boosts, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: 5.1rem; }
+  #main, #explore-flavors, #flavors-and-boosts, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: var(--anchor-offset, 5.1rem); }
 }
 
 .hero { position: relative; overflow: clip; isolation: isolate; background: #0c0c17; }
@@ -380,7 +400,20 @@ html { scroll-behavior: smooth; }
   background: var(--surface);
   text-decoration: none;
 }
-.flavor-directory a:hover { color: var(--cyan); border-color: var(--cyan); }
+.page-home .flavor-directory a {
+  transition: transform .2s ease, border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+.flavor-directory a:is(:hover, :focus-visible) {
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+.page-home .flavor-directory a:is(:hover, :focus-visible) {
+  background-color: var(--surface-raised);
+  box-shadow: 0 .35rem 1.25rem #60f3ff20;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .page-home .flavor-directory a:hover { transform: translateY(-.2rem); }
+}
 .flavor-list {
   display: grid;
   grid-auto-flow: column;
@@ -740,7 +773,7 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
 }
 
 @media (max-width: 42rem) {
-  #main, #explore-flavors, #flavors-and-boosts, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: 13rem; }
+  #main, #explore-flavors, #flavors-and-boosts, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: var(--anchor-offset, 13rem); }
   .footer-columns { grid-template-columns: minmax(0, 1fr); }
   .frame { width: min(100% - 2rem, 75rem); }
   .header-inner { min-height: 4.25rem; gap: .3rem; }

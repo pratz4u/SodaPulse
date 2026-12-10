@@ -103,6 +103,16 @@ if (logoOverlay) {
 const homeNav = document.querySelector(".page-home .site-nav");
 if (homeNav) {
   const links = Array.from(homeNav.querySelectorAll("a"));
+  const header = homeNav.closest(".site-header");
+
+  function updateAnchorOffset() {
+    const offset = Math.ceil(header.getBoundingClientRect().height) + 12;
+    document.body.style.setProperty("--anchor-offset", `${offset}px`);
+  }
+
+  updateAnchorOffset();
+  const headerResize = new ResizeObserver(updateAnchorOffset);
+  headerResize.observe(header);
 
   function updateCurrentLink() {
     const section = location.hash === "#explore-flavors" ? "#flavors-and-boosts" : location.hash;

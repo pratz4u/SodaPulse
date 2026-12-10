@@ -7,8 +7,8 @@
   <meta name="description" content="SodaPulse brings water modes, flavors, and custom pour sizes to a touchscreen soda dispenser.">
   <title>SodaPulse | Joy in every pour</title>
   <link rel="icon" href="assets/crystal-logo.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=fizz-overlay-1">
-  <script src="site.js?v=fizz-overlay-1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=scroll-flow-1">
+  <script src="site.js?v=scroll-flow-1" defer></script>
 </head>
 <body class="page-home">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -20,8 +20,8 @@
       </button>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="index.html" aria-current="page">Home</a>
-        <a href="#products">Products</a>
         <a href="#flavors-and-boosts">Flavors and Boosts</a>
+        <a href="#products">Products</a>
         <a href="#customer-stories">Customer Stories</a>
         <a href="#technical-specs">Technical Specs</a>
         <a href="#company">Company</a>
@@ -66,6 +66,91 @@
           <div><h3>Make it a boost.</h3><p>Customize your drink with an optional caffeine or electrolyte boost.</p></div>
         </article>
       </div>
+    </section>
+
+    <section id="we-are-cooler" class="frame section comparison" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">We are cooler</h2>
+      <p class="lead section-lead">A preview of SodaPulse’s feature goals. Ingredients, features, and service vary across packaged drinks and other dispensers.</p>
+      <div class="comparison-grid">
+        <article class="comparison-card">
+          <h3>Cans &amp; bottles</h3>
+          <ul role="list">
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Lug cases yourself</li>
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Limited filtration</li>
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Select flavor options</li>
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>No customization</li>
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Can be high in sugar and calories</li>
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Hassle to recycle</li>
+          </ul>
+        </article>
+        <article class="comparison-card comparison-featured">
+          <h3>SodaPulse</h3>
+          <ul role="list">
+            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Timely service</li>
+            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Carbon filtration</li>
+            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Dozens of flavor options</li>
+            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Hot, cold, &amp; ambient water</li>
+            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Clean functional ingredients</li>
+            <li><span class="comparison-mark check" aria-hidden="true">✓</span>All-in-one beverage system</li>
+          </ul>
+        </article>
+        <article class="comparison-card">
+          <h3>Other water dispensers</h3>
+          <ul role="list">
+            <li><span class="comparison-mark red-check" aria-hidden="true">✓</span>Service can be a hassle</li>
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Filtration may be unavailable</li>
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Few flavor options</li>
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Limited customization</li>
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Ingredient information may be limited</li>
+            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Single beverage use case</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="flavors-and-boosts" class="frame section" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Browse Flavors and Boosts</h2>
+      <p class="lead section-lead">Choose a flavor or boost to open its card.</p>
+      <section class="flavor-directory-group" aria-labelledby="directory-flavors">
+        <h3 id="directory-flavors">Flavors</h3>
+        <ul class="flavor-directory" role="list">
+          <li><a href="?flavor=lemon#explore-flavors">Lemon</a></li>
+          <li><a href="?flavor=cucumber#explore-flavors">Cucumber</a></li>
+          <li><a href="?flavor=watermelon#explore-flavors">Watermelon</a></li>
+          <li><a href="?flavor=grapefruit#explore-flavors">Grapefruit</a></li>
+          <li><a href="?flavor=guava#explore-flavors">Guava</a></li>
+          <li><a href="?flavor=blood-orange#explore-flavors">Blood Orange</a></li>
+          <li><a href="?flavor=peach-mango#explore-flavors">Peach Mango</a></li>
+          <li><a href="?flavor=black-cherry#explore-flavors">Black Cherry</a></li>
+          <li><a href="?flavor=coconut#explore-flavors">Coconut</a></li>
+          <li><a href="?flavor=strawberry-lemongrass#explore-flavors">Strawberry Lemongrass</a></li>
+        </ul>
+      </section>
+      <section class="flavor-directory-group" aria-labelledby="directory-sodaboosts">
+        <h3 id="directory-sodaboosts">SodaBoosts</h3>
+        <ul class="flavor-directory" role="list">
+          <li><a href="?flavor=vitamin-boost#explore-flavors">Vitamin Boost</a></li>
+          <li><a href="?flavor=focus-blend#explore-flavors">Focus Blend</a></li>
+          <li><a href="?flavor=electrolytes#explore-flavors">Electrolytes</a></li>
+          <li><a href="?flavor=energy-boost#explore-flavors">Energy Boost</a></li>
+        </ul>
+      </section>
+      <section class="flavor-directory-group" aria-labelledby="directory-sodapop">
+        <h3 id="directory-sodapop">SodaPop</h3>
+        <ul class="flavor-directory" role="list">
+          <li><a href="?flavor=blueberry-fizz#explore-flavors">Blueberry Fizz</a></li>
+          <li><a href="?flavor=root-beer#explore-flavors">Root Beer</a></li>
+          <li><a href="?flavor=orange-cream#explore-flavors">Orange Cream</a></li>
+          <li><a href="?flavor=lime-mint#explore-flavors">Lime Mint</a></li>
+        </ul>
+      </section>
+
+      <nav class="flavor-directory-filters" aria-label="More flavor categories">
+        <a href="?category=sweetened#explore-flavors">Sweetened</a>
+        <a href="?category=unsweetened#explore-flavors">Unsweetened</a>
+        <a href="?category=seasonal#explore-flavors">Seasonal</a>
+      </nav>
+      <a class="button button-primary" href="#explore-flavors">Open the card stack</a>
     </section>
 
     <section id="explore-flavors" class="flavor-section" aria-labelledby="flavor-title">
@@ -323,91 +408,6 @@
           <button type="button" aria-label="Next card" aria-controls="flavor-list" data-flavor-next>→</button>
           <button class="flavor-details-button" type="button" aria-expanded="false" aria-controls="flavor-list" data-flavor-details>Show details</button>
         </div>
-      </div>
-    </section>
-
-    <section id="flavors-and-boosts" class="frame section" aria-labelledby="catalog-title">
-      <h2 id="catalog-title">Browse Flavors and Boosts</h2>
-      <p class="lead section-lead">Choose a flavor or boost to open its card.</p>
-      <section class="flavor-directory-group" aria-labelledby="directory-flavors">
-        <h3 id="directory-flavors">Flavors</h3>
-        <ul class="flavor-directory" role="list">
-          <li><a href="?flavor=lemon#explore-flavors">Lemon</a></li>
-          <li><a href="?flavor=cucumber#explore-flavors">Cucumber</a></li>
-          <li><a href="?flavor=watermelon#explore-flavors">Watermelon</a></li>
-          <li><a href="?flavor=grapefruit#explore-flavors">Grapefruit</a></li>
-          <li><a href="?flavor=guava#explore-flavors">Guava</a></li>
-          <li><a href="?flavor=blood-orange#explore-flavors">Blood Orange</a></li>
-          <li><a href="?flavor=peach-mango#explore-flavors">Peach Mango</a></li>
-          <li><a href="?flavor=black-cherry#explore-flavors">Black Cherry</a></li>
-          <li><a href="?flavor=coconut#explore-flavors">Coconut</a></li>
-          <li><a href="?flavor=strawberry-lemongrass#explore-flavors">Strawberry Lemongrass</a></li>
-        </ul>
-      </section>
-      <section class="flavor-directory-group" aria-labelledby="directory-sodaboosts">
-        <h3 id="directory-sodaboosts">SodaBoosts</h3>
-        <ul class="flavor-directory" role="list">
-          <li><a href="?flavor=vitamin-boost#explore-flavors">Vitamin Boost</a></li>
-          <li><a href="?flavor=focus-blend#explore-flavors">Focus Blend</a></li>
-          <li><a href="?flavor=electrolytes#explore-flavors">Electrolytes</a></li>
-          <li><a href="?flavor=energy-boost#explore-flavors">Energy Boost</a></li>
-        </ul>
-      </section>
-      <section class="flavor-directory-group" aria-labelledby="directory-sodapop">
-        <h3 id="directory-sodapop">SodaPop</h3>
-        <ul class="flavor-directory" role="list">
-          <li><a href="?flavor=blueberry-fizz#explore-flavors">Blueberry Fizz</a></li>
-          <li><a href="?flavor=root-beer#explore-flavors">Root Beer</a></li>
-          <li><a href="?flavor=orange-cream#explore-flavors">Orange Cream</a></li>
-          <li><a href="?flavor=lime-mint#explore-flavors">Lime Mint</a></li>
-        </ul>
-      </section>
-
-      <nav class="flavor-directory-filters" aria-label="More flavor categories">
-        <a href="?category=sweetened#explore-flavors">Sweetened</a>
-        <a href="?category=unsweetened#explore-flavors">Unsweetened</a>
-        <a href="?category=seasonal#explore-flavors">Seasonal</a>
-      </nav>
-      <a class="button button-primary" href="#explore-flavors">Open the card stack</a>
-    </section>
-
-    <section id="we-are-cooler" class="frame section comparison" aria-labelledby="comparison-title">
-      <h2 id="comparison-title">We are cooler</h2>
-      <p class="lead section-lead">A preview of SodaPulse’s feature goals. Ingredients, features, and service vary across packaged drinks and other dispensers.</p>
-      <div class="comparison-grid">
-        <article class="comparison-card">
-          <h3>Cans &amp; bottles</h3>
-          <ul role="list">
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Lug cases yourself</li>
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Limited filtration</li>
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Select flavor options</li>
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>No customization</li>
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Can be high in sugar and calories</li>
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Hassle to recycle</li>
-          </ul>
-        </article>
-        <article class="comparison-card comparison-featured">
-          <h3>SodaPulse</h3>
-          <ul role="list">
-            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Timely service</li>
-            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Carbon filtration</li>
-            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Dozens of flavor options</li>
-            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Hot, cold, &amp; ambient water</li>
-            <li><span class="comparison-mark check" aria-hidden="true">✓</span>Clean functional ingredients</li>
-            <li><span class="comparison-mark check" aria-hidden="true">✓</span>All-in-one beverage system</li>
-          </ul>
-        </article>
-        <article class="comparison-card">
-          <h3>Other water dispensers</h3>
-          <ul role="list">
-            <li><span class="comparison-mark red-check" aria-hidden="true">✓</span>Service can be a hassle</li>
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Filtration may be unavailable</li>
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Few flavor options</li>
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Limited customization</li>
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Ingredient information may be limited</li>
-            <li><span class="comparison-mark cross" aria-hidden="true">×</span>Single beverage use case</li>
-          </ul>
-        </article>
       </div>
     </section>
 
