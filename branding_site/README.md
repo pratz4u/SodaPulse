@@ -32,16 +32,8 @@ Open the `workers.dev` URL from the deployment output and check Home, Products, 
 
 ### Automatic Cloudflare deployments
 
-Pushes to `main` that change the branding site, Wrangler configuration, or deployment workflow run **Deploy SodaPulse to Cloudflare**. The workflow authenticates using GitHub Actions secrets.
+Pushes to `main` that change the branding site, Wrangler configuration, or deployment workflow run **Deploy SodaPulse to Cloudflare**. The workflow authenticates using GitHub Actions secrets and publishes the [live SodaPulse site](https://sodapulse-branding.takeadeepbreathagain.workers.dev/). Commit local edits and merge them into `main` to publish.
 
 1. In Cloudflare, create an API token using the **Edit Cloudflare Workers** template. Scope it to the account that hosts `sodapulse-branding`.
 2. In GitHub, go to **Settings -> Secrets and variables -> Actions**. Add repository secrets named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 3. In GitHub, open **Actions -> Deploy SodaPulse to Cloudflare -> Run workflow**, select `main`, and check the deployment URL in the Wrangler step.
-
-## GitHub Pages
-
-1. Push `branding_site/` and `.github/workflows/branding-pages.yml` to the GitHub repository's `main` branch.
-2. In the repository, open **Settings → Pages** and select **GitHub Actions** as the source under **Build and deployment**.
-3. In **Actions → Deploy SodaPulse branding**, run the workflow on `main` for the initial deployment. Open the URL shown by the completed deployment.
-
-Pushes to `main` that change the site or its workflow redeploy it. GitHub Pages publishes `branding_site/` at the site root, so use the deployment URL directly. Relative links support the standard project URL at `https://OWNER.github.io/REPOSITORY/`. The site and its contact email will be visible to whoever can access the published Pages site.
