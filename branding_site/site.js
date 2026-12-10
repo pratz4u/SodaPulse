@@ -114,20 +114,6 @@ if (homeNav) {
   const headerResize = new ResizeObserver(updateAnchorOffset);
   headerResize.observe(header);
 
-  const initialHash = location.hash;
-  const initialTarget = document.getElementById(initialHash.slice(1));
-  if (initialTarget) {
-    window.addEventListener("load", async () => {
-      await document.fonts.ready;
-      if (location.hash !== initialHash) return;
-      const headingTop = initialTarget.getBoundingClientRect().top;
-      const headerBottom = header.getBoundingClientRect().bottom;
-      if (headingTop < headerBottom - 48 || headingTop > headerBottom + 96) return;
-      updateAnchorOffset();
-      initialTarget.scrollIntoView({ behavior: "instant" });
-    }, { once: true });
-  }
-
   function updateCurrentLink() {
     const section = location.hash === "#explore-flavors" ? "#flavors-and-boosts" : location.hash;
     const current = links.find((link) => link.hash && link.hash === section);
@@ -136,6 +122,7 @@ if (homeNav) {
   }
 
   window.addEventListener("hashchange", updateCurrentLink);
+  window.addEventListener("popstate", updateCurrentLink);
   updateCurrentLink();
 }
 
@@ -154,10 +141,6 @@ if (flavorList && flavorControls && flavorFilters) {
     const swapIndex = Math.floor(Math.random() * (index + 1));
     [cards[index], cards[swapIndex]] = [cards[swapIndex], cards[index]];
   }
-  const params = new URLSearchParams(location.search);
-  const requestedFlavor = params.get("flavor");
-  const requestedCategory = params.get("category");
-  const requestedCard = cards.find((card) => card.dataset.flavor === requestedFlavor);
   let visibleCards;
   let current;
   let detailsPinned = false;
@@ -222,8 +205,36 @@ if (flavorList && flavorControls && flavorFilters) {
 
   if (cards.length > 1) {
     flavorList.classList.add("flavor-stack");
-    const categoryLink = filterButtons.find((button) => button.dataset.filter === requestedCategory);
-    filterCards(requestedCard?.dataset.category || categoryLink?.dataset.filter || "all", requestedCard);
+    let appliedSearch;
+    function applyFlavorLink() {
+      appliedSearch = location.search;
+      const params = new URLSearchParams(location.search);
+      const requestedCard = cards.find((card) => card.dataset.flavor === params.get("flavor"));
+      const categoryLink = filterButtons.find((button) => button.dataset.filter === params.get("category"));
+      filterCards(requestedCard?.dataset.category || categoryLink?.dataset.filter || "all", requestedCard);
+    }
+
+    applyFlavorLink();
+    const directory = document.querySelector("#flavors-and-boosts");
+    if (directory) {
+      directory.addEventListener("click", (event) => {
+        const link = event.target.closest('a[href^="?"]');
+        if (!link || event.defaultPrevented || event.button !== 0 ||
+            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const oldURL = location.href;
+        const oldHash = location.hash;
+        history.pushState(null, "", link.href);
+        applyFlavorLink();
+        if (location.hash !== oldHash) {
+          window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL: location.href }));
+        }
+        document.getElementById("explore-flavors").scrollIntoView();
+      });
+      window.addEventListener("popstate", () => {
+        if (location.search !== appliedSearch) applyFlavorLink();
+      });
+    }
     flavorFilters.hidden = false;
     for (const button of filterButtons) {
       button.addEventListener("click", () => filterCards(button.dataset.filter, visibleCards[current]));
