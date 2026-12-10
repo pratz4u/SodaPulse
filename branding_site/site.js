@@ -28,7 +28,9 @@ if (menuToggle) {
     if (event.key === "Escape") closeMenu(true);
   });
   compactMenu.addEventListener("change", () => closeMenu());
-  window.addEventListener("pageshow", () => closeMenu());
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) closeMenu();
+  });
 }
 
 const compactEffects = window.matchMedia("(max-width: 42rem), (pointer: coarse)");
