@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex">
   <title>Customer stories | SodaPulse</title>
   <link rel="icon" href="assets/crystal-logo.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=customer-cities-1">
+  <link rel="stylesheet" href="styles.css?v=balanced-layout-1">
   <script src="site.js?v=site-fizz-1" defer></script>
 </head>
 <body class="page-information">
@@ -27,7 +27,7 @@
         <a href="index.html#technical-specs">Technical Specs</a>
         <a href="index.html#company">Company</a>
         <a href="support.html">Support</a>
-        <a href="index.html#contact">Get a quote</a>
+        <a class="nav-quote" href="index.html#contact">Get a quote</a>
       </nav>
     </div>
   </header>
@@ -36,8 +36,7 @@
       <h1 id="info-title" class="neon-text">Customer stories</h1>
       <section class="customer-cities" aria-labelledby="customer-cities-title">
         <h2 id="customer-cities-title">Our happy and hydrated customers in different cities</h2>
-        <label class="city-pause"><input type="checkbox"> Pause city rotation</label>
-        <div class="city-window">
+        <div class="city-window" tabindex="0" role="group" aria-label="Customer cities">
           <div class="city-track">
             <ul class="city-list" role="list">
               <li>Delhi</li>

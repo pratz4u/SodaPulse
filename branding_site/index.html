@@ -7,7 +7,7 @@
   <meta name="description" content="SodaPulse brings water modes, flavors, and custom pour sizes to a touchscreen soda dispenser.">
   <title>SodaPulse | Joy in every pour</title>
   <link rel="icon" href="assets/crystal-logo.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=customer-cities-1">
+  <link rel="stylesheet" href="styles.css?v=balanced-layout-1">
   <script src="site.js?v=site-fizz-1" defer></script>
 </head>
 <body id="home" class="page-home">
@@ -26,7 +26,7 @@
         <a href="#technical-specs">Technical Specs</a>
         <a href="#company">Company</a>
         <a href="#support">Support</a>
-        <a href="#contact">Get a quote</a>
+        <a class="nav-quote" href="#contact">Get a quote</a>
       </nav>
     </div>
   </header>
@@ -485,8 +485,7 @@
         <h2 id="stories-title" class="neon-text stack-title">Customer stories</h2>
         <section class="customer-cities" aria-labelledby="customer-cities-title">
           <h3 id="customer-cities-title">Our happy and hydrated customers in different cities</h3>
-          <label class="city-pause"><input type="checkbox"> Pause city rotation</label>
-          <div class="city-window">
+          <div class="city-window" tabindex="0" role="group" aria-label="Customer cities">
             <div class="city-track">
               <ul class="city-list" role="list">
                 <li>Delhi</li>
