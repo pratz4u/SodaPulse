@@ -277,7 +277,8 @@ html { scroll-behavior: smooth; }
 .flavor-controls, .flavor-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem; }
 .flavor-controls { margin-top: .65rem; }
 .flavor-filters { margin-top: 1.35rem; }
-.flavor-controls[hidden], .flavor-filters[hidden], .flavor-card[hidden] { display: none; }
+.flavor-controls[hidden], .flavor-filters[hidden], .flavor-card[hidden], .flavor-list[hidden], .flavor-empty[hidden] { display: none; }
+.flavor-empty { margin: 1.5rem auto 0; padding: 1.5rem; max-width: 29rem; text-align: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--muted); }
 .flavor-filters button, .flavor-details-button {
   min-height: 2.75rem;
   padding: .5rem .9rem;
@@ -303,6 +304,8 @@ html { scroll-behavior: smooth; }
 .flavor-directory-group + .flavor-directory-group { margin-top: 2.75rem; }
 .flavor-directory-group:first-of-type { margin-top: 2rem; }
 .flavor-directory-group h2 { font-size: clamp(1.45rem, 3vw, 2.15rem); }
+.flavor-directory-filters { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; margin: 1.5rem 0; }
+.flavor-directory-filters a { color: var(--cyan); }
 .flavor-directory {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -346,19 +349,11 @@ html { scroll-behavior: smooth; }
 .flavor-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--radius) - .55rem); }
 .flavor-card h3 { padding: .8rem .4rem .4rem; color: var(--flavor); font-size: clamp(1.2rem, 2.15vw, 1.65rem); }
 .flavor-card p { margin-top: .35rem; color: var(--muted); }
-.boost-art {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: calc(var(--radius) - .55rem);
-  background: radial-gradient(circle, color-mix(in srgb, var(--flavor) 26%, var(--bg)), var(--bg) 70%);
-  color: var(--flavor);
-  font-size: clamp(4.5rem, 12vw, 7rem);
-  font-weight: 700;
-}
 .flavor-back { padding: .5rem; }
 .flavor-back span { color: var(--flavor); font-weight: 750; }
 .flavor-back h4 { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.7rem); line-height: 1.1; }
+.boost-ingredients { font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.boost-ingredients strong { color: var(--ink); }
 .flavor-stack {
   --stack-step: clamp(3rem, 13vw, 9rem);
   grid-auto-flow: row;
@@ -375,6 +370,7 @@ html { scroll-behavior: smooth; }
   --card-scale: 1;
   grid-area: 1 / 1;
   justify-self: center;
+  align-content: stretch;
   width: min(62vw, 18rem);
   opacity: 0;
   pointer-events: none;
@@ -613,6 +609,7 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
   box-shadow: 0 0 34px #b49aff12;
 }
 .contact-form h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.inquiry-intro { color: var(--muted); }
 .contact-form label { display: grid; gap: .4rem; min-width: 0; font-weight: 650; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .contact-form input, .contact-form select, .contact-form textarea {

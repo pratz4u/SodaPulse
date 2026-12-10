@@ -89,9 +89,12 @@ if (flavorList && flavorControls && flavorFilters) {
   const next = flavorControls.querySelector("[data-flavor-next]");
   const position = flavorControls.querySelector("[data-flavor-position]");
   const details = flavorControls.querySelector("[data-flavor-details]");
+  const emptyState = document.querySelector("[data-flavor-empty]");
   const filterButtons = [...flavorFilters.querySelectorAll("[data-filter]")];
   const cards = [...flavorList.children];
-  const requestedFlavor = new URLSearchParams(location.search).get("flavor");
+  const params = new URLSearchParams(location.search);
+  const requestedFlavor = params.get("flavor");
+  const requestedCategory = params.get("category");
   const requestedCard = cards.find((card) => card.dataset.flavor === requestedFlavor);
   let visibleCards;
   let current;
@@ -112,6 +115,9 @@ if (flavorList && flavorControls && flavorFilters) {
   function renderStack() {
     const total = visibleCards.length;
     const midpoint = Math.floor(total / 2);
+    flavorList.hidden = total === 0;
+    flavorControls.hidden = total === 0;
+    emptyState.hidden = total !== 0;
     detailsPinned = false;
     hoveredCard = undefined;
     cards.forEach((card) => {
@@ -120,15 +126,15 @@ if (flavorList && flavorControls && flavorFilters) {
       card.removeAttribute("data-flipped");
       card.querySelector(".flavor-front").removeAttribute("aria-hidden");
       card.querySelector(".flavor-back").setAttribute("aria-hidden", "true");
-      const offset = (index - current + total + midpoint) % total - midpoint;
-      if (index >= 0 && Math.abs(offset) <= 2) {
-        card.dataset.stackOffset = String(offset);
-      } else {
-        delete card.dataset.stackOffset;
+      delete card.dataset.stackOffset;
+      if (index >= 0) {
+        const offset = (index - current + total + midpoint) % total - midpoint;
+        if (Math.abs(offset) <= 2) card.dataset.stackOffset = String(offset);
       }
       if (index === current) card.removeAttribute("aria-hidden");
       else card.setAttribute("aria-hidden", "true");
     });
+    if (total === 0) return;
     const title = visibleCards[current].querySelector("h3").textContent;
     position.textContent = `${current + 1} / ${total}`;
     position.setAttribute("aria-label", `${title}, card ${current + 1} of ${total}`);
@@ -136,7 +142,9 @@ if (flavorList && flavorControls && flavorFilters) {
   }
 
   function filterCards(category, cardToShow) {
-    visibleCards = category === "all" ? cards : cards.filter((card) => card.dataset.category === category);
+    visibleCards = category === "all" ? cards : cards.filter(
+      (card) => card.dataset.category === category || card.dataset.sweetness === category
+    );
     current = Math.max(0, visibleCards.indexOf(cardToShow));
     for (const button of filterButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.filter === category));
@@ -152,8 +160,8 @@ if (flavorList && flavorControls && flavorFilters) {
 
   if (cards.length > 1) {
     flavorList.classList.add("flavor-stack");
-    filterCards(requestedCard?.dataset.category || "all", requestedCard);
-    flavorControls.hidden = false;
+    const categoryLink = filterButtons.find((button) => button.dataset.filter === requestedCategory);
+    filterCards(requestedCard?.dataset.category || categoryLink?.dataset.filter || "all", requestedCard);
     flavorFilters.hidden = false;
     for (const button of filterButtons) {
       button.addEventListener("click", () => filterCards(button.dataset.filter, visibleCards[current]));
