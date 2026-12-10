@@ -78,7 +78,7 @@ The repository contains the Flutter dispenser app and the public [SodaPulse bran
    flutter run -d DEVICE_ID
    ```
 
-   Replace `lib/main.dart` with the Dart files you edited and `DEVICE_ID` with the ID from `flutter devices`. The existing `test/widget_test.dart` is a starter counter test that references a different app entry point. It needs updating before it can validate SodaPulse. Use device checks for the app flow in the meantime.
+   Replace `lib/main.dart` with the Dart files you edited and `DEVICE_ID` with the ID from `flutter devices`. The widget test checks that SodaPulse opens on the dispenser splash screen.
 5. Test portrait and landscape. Check **Touch to start**, the idle screen, the 100–500 mL volume menu, water and flavor selection, the simulated UPI flow, glass-fill animation, and both completed and stopped pours. Confirm that **System Settings → Glasses served** increments only after completion and survives an app restart. Verify audio for small and large pours if the change affects sound.
 6. Commit and merge the app changes using the workflow below. For a new app release, update `version:` in `pubspec.yaml`. For example, a patch after `2.0.0+3` could be `2.0.1+4`. Increase the build number for each distributed build.
 7. Build an APK when an Android package is requested. A local debug APK can be produced with `flutter build apk --debug` and is written to `build/app/outputs/flutter-apk/app-debug.apk`. Configure release signing separately before distributing a production Android build.

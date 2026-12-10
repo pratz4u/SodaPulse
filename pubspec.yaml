@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^2.0.0
   audioplayers: ^6.8.1
   shared_preferences: ^2.5.5
 
