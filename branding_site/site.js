@@ -69,13 +69,32 @@ if (contactForm) {
 
 const logoOverlay = document.querySelector("[data-logo-overlay]");
 if (logoOverlay) {
+  const bubbleField = logoOverlay.querySelector("[data-logo-bubbles]");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let hideLogoTimer;
+
+  function startBubbles() {
+    const bubbles = document.createDocumentFragment();
+    const bubbleCount = 18;
+    for (let index = 0; index < bubbleCount; index += 1) {
+      const bubble = document.createElement("span");
+      bubble.className = "logo-bubble";
+      bubble.style.setProperty("--bubble-x", `${(index + Math.random()) * 100 / bubbleCount}%`);
+      bubble.style.setProperty("--bubble-size", `${9 + 2 * ((index * 7) % bubbleCount)}px`);
+      bubble.style.setProperty("--bubble-delay", `${Math.random() * .45}s`);
+      bubble.style.setProperty("--bubble-duration", `${1.75 + Math.random() * .75}s`);
+      bubbles.append(bubble);
+    }
+    bubbleField.replaceChildren(bubbles);
+  }
   for (const button of document.querySelectorAll("[data-logo-trigger]")) {
     button.addEventListener("click", () => {
       logoOverlay.hidden = false;
+      if (!reducedMotion.matches) startBubbles();
       window.clearTimeout(hideLogoTimer);
       hideLogoTimer = window.setTimeout(() => {
         logoOverlay.hidden = true;
+        bubbleField.replaceChildren();
       }, 3000);
     });
   }
@@ -107,6 +126,10 @@ if (flavorList && flavorControls && flavorFilters) {
   const emptyState = document.querySelector("[data-flavor-empty]");
   const filterButtons = [...flavorFilters.querySelectorAll("[data-filter]")];
   const cards = [...flavorList.children];
+  for (let index = cards.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [cards[index], cards[swapIndex]] = [cards[swapIndex], cards[index]];
+  }
   const params = new URLSearchParams(location.search);
   const requestedFlavor = params.get("flavor");
   const requestedCategory = params.get("category");
