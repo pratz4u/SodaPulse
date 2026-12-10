@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0b15">
   <meta name="description" content="SodaPulse brings water modes, flavors, and custom pour sizes to a touchscreen soda dispenser.">
   <title>SodaPulse | Joy in every pour</title>
-  <link rel="icon" href="assets/neon-logo.png" type="image/png">
+  <link rel="icon" href="assets/crystal-logo.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
   <script src="site.js" defer></script>
 </head>
@@ -15,24 +15,19 @@
   <header class="site-header">
     <div class="frame header-inner">
       <a class="brand" href="index.html" aria-label="SodaPulse home">
-        <img src="assets/neon-logo.png" width="42" height="42" alt="">
+        <img src="assets/crystal-logo.png" width="42" height="42" alt="">
         <span>Soda<span>Pulse</span></span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="index.html" aria-current="page">Home</a>
-        <a href="products.html">Products</a>
-        <a href="customer-stories.html">Customer Stories</a>
-        <a href="technical-specs.html">Technical Specs</a>
-        <a href="company.html">Company</a>
-        <a href="contact.html">Contact</a>
+        <a href="#products">Products</a>
+        <a href="#customer-stories">Customer Stories</a>
+        <a href="#technical-specs">Technical Specs</a>
+        <a href="#company">Company</a>
+        <a href="#contact">Contact</a>
       </nav>
     </div>
   </header>
-  <nav class="home-sitemap" aria-label="On this page">
-    <p>On this page</p>
-    <a href="#explore-flavors">Explore the flavors</a>
-    <a href="#we-are-cooler">We are cooler</a>
-  </nav>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-picture">
@@ -44,8 +39,8 @@
           <h1 id="hero-title">Joy in<br> <span class="neon-text">every pour</span></h1>
           <p class="lead">A smart beverage dispenser that makes hydration both joyful and refreshing</p>
           <div class="actions">
-            <a class="button button-primary" href="products.html">Explore the dispenser</a>
-            <a class="button button-secondary" href="contact.html">Get in touch</a>
+            <a class="button button-primary" href="#products">Explore the dispenser</a>
+            <a class="button button-secondary" href="#contact">Get in touch</a>
           </div>
         </div>
       </div>
@@ -104,37 +99,33 @@
           <img src="assets/flavors/peach_mango.jpg" alt="" loading="lazy">
           <div><h3>Peach Mango</h3><p>Mellow peach and tropical mango.</p></div>
         </li>
-        </ul>
-        <h3 class="flavor-preview-title">Flavor concepts</h3>
-        <p class="flavor-preview-note">Seven recipes in preview.</p>
-        <ul class="flavor-list" role="list">
           <li class="flavor-card" style="--flavor: #ff8ca9">
             <img src="assets/flavors/black_cherry.jpg" alt="" loading="lazy">
-            <div><h4>Black Cherry</h4><p>Dark cherry with a tart, wine-like finish.</p></div>
+            <div><h3>Black Cherry</h3><p>Dark cherry with a tart, wine-like finish.</p></div>
           </li>
           <li class="flavor-card" style="--flavor: #fff0c9">
             <img src="assets/flavors/coconut.jpg" alt="" loading="lazy">
-            <div><h4>Coconut</h4><p>Mellow coconut with a soft, creamy note.</p></div>
+            <div><h3>Coconut</h3><p>Mellow coconut with a soft, creamy note.</p></div>
           </li>
           <li class="flavor-card" style="--flavor: #b9a9ff">
             <img src="assets/flavors/blueberry_fizz.jpg" alt="" loading="lazy">
-            <div><h4>Blueberry Fizz</h4><p>Jammy blueberry with a bright, bubbly finish.</p></div>
+            <div><h3>Blueberry Fizz</h3><p>Jammy blueberry with a bright, bubbly finish.</p></div>
           </li>
           <li class="flavor-card" style="--flavor: #edb477">
             <img src="assets/flavors/root_beer.jpg" alt="" loading="lazy">
-            <div><h4>Root Beer</h4><p>Vanilla and warm spice with a classic soda-shop finish.</p></div>
+            <div><h3>Root Beer</h3><p>Vanilla and warm spice with a classic soda-shop finish.</p></div>
           </li>
           <li class="flavor-card" style="--flavor: #ffbd83">
             <img src="assets/flavors/orange_cream.jpg" alt="" loading="lazy">
-            <div><h4>Orange Cream</h4><p>Sweet orange rounded out by smooth vanilla.</p></div>
+            <div><h3>Orange Cream</h3><p>Sweet orange rounded out by smooth vanilla.</p></div>
           </li>
           <li class="flavor-card" style="--flavor: #ff95b6">
             <img src="assets/flavors/strawberry_lemongrass.jpg" alt="" loading="lazy">
-            <div><h4>Strawberry Lemongrass</h4><p>Ripe strawberry with a fragrant citrus-herb finish.</p></div>
+            <div><h3>Strawberry Lemongrass</h3><p>Ripe strawberry with a fragrant citrus-herb finish.</p></div>
           </li>
           <li class="flavor-card" style="--flavor: #b8f781">
             <img src="assets/flavors/lime_mint.jpg" alt="" loading="lazy">
-            <div><h4>Lime Mint</h4><p>Sharp lime zest followed by a cool mint finish.</p></div>
+            <div><h3>Lime Mint</h3><p>Sharp lime zest followed by a cool mint finish.</p></div>
           </li>
         </ul>
       </div>
@@ -180,20 +171,175 @@
       </div>
     </section>
 
-    <section class="frame section" aria-labelledby="how-title">
-      <h2 id="how-title">How the SodaPulse machine works</h2>
-      <ol class="steps-list">
-        <li><h3>Choose your Flavors &amp; Boosts</h3><p>Pick a flavor and add a caffeine or electrolyte boost if you like.</p></li>
-        <li><h3>Set the strength of your ingredients</h3><p>Use the touchscreen to adjust your flavor strength from Light to Max.</p></li>
-        <li><h3>Choose your temperature &amp; carbonation level</h3><p>Pick cold or hot still water, light sparkling, or full sparkling. Hot water is served plain.</p></li>
-        <li><h3>Pour &amp; enjoy</h3><p>Put your glass under the nozzle, choose a pour size, and tap Pour.</p></li>
-      </ol>
-      <a class="button button-primary" href="products.html#explore-title">Try the pour preview</a>
+    <div class="scroll-stack">
+    <section id="products" class="stack-panel stack-panel-products" aria-labelledby="product-title">
+      <section class="frame section product-intro" aria-labelledby="product-title">
+        <div>
+          <p class="eyebrow"><span class="pulse-dot"></span> The dispenser</p>
+          <h2 id="product-title">SodaPulse <span class="neon-text">Smart Soda Dispenser.</span></h2>
+          <p class="lead">Choose a water mode, add your flavor or booster, and select a pour size right from the touchscreen.</p>
+          <a class="button button-primary" href="?topic=product#contact">Ask about SodaPulse</a>
+        </div>
+        <figure class="product-photo"><img src="assets/sodapulse-dispenser.jpg" alt="SodaPulse dispenser with a touchscreen and an illuminated glass bay" fetchpriority="high"></figure>
+      </section>
+
+      <section class="frame section block-section" aria-labelledby="explore-title">
+        <div class="section-heading">
+          <p class="eyebrow">Interactive product preview</p>
+          <h3 id="explore-title">Explore the pour.</h3>
+          <p>Pick a mode and size to preview your drink.</p>
+        </div>
+        <div class="pour-builder" data-pour-preview>
+          <div class="builder-controls">
+            <fieldset>
+              <legend>Water mode</legend>
+              <div class="mode-grid">
+                <label><input type="radio" name="mode" value="sparkling" checked><span>Sparkling</span></label>
+                <label><input type="radio" name="mode" value="light"><span>Light Sparkling</span></label>
+                <label><input type="radio" name="mode" value="cold"><span>Cold</span></label>
+                <label><input type="radio" name="mode" value="hot"><span>Hot</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Pour size</legend>
+              <div class="volume-grid">
+                <label><input type="radio" name="volume" value="100"><span>100</span></label>
+                <label><input type="radio" name="volume" value="200"><span>200</span></label>
+                <label><input type="radio" name="volume" value="300" checked><span>300</span></label>
+                <label><input type="radio" name="volume" value="400"><span>400</span></label>
+                <label><input type="radio" name="volume" value="500"><span>500</span></label>
+              </div>
+              <p class="hint">Volumes in mL</p>
+            </fieldset>
+          </div>
+          <div class="builder-display" data-mode="sparkling">
+            <div class="glass" aria-hidden="true"><div class="liquid"><i></i><i></i><i></i></div></div>
+            <div class="pour-result" aria-live="polite" aria-atomic="true">
+              <strong data-pour-name>Sparkling · 300 mL</strong>
+              <span data-pour-description>Full fizz, served chilled.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="frame splash-section" aria-labelledby="splash-title">
+        <h3 id="splash-title">SodaPulse splash screen</h3>
+        <div class="splash-screen">
+          <img class="splash-logo" src="assets/splash-logo.png" alt="SodaPulse" loading="lazy">
+          <div class="splash-guide">
+            <h4>How to pour</h4>
+            <ol>
+              <li><strong>Place your glass</strong><span>Set an empty glass under the nozzle.</span></li>
+              <li><strong>Choose your drink</strong><span>Pick a water mode and size. Add a flavor or booster if you like.</span></li>
+              <li><strong>Tap Pour</strong><span>Review your drink and pay if prompted. Wait for the success message before removing your glass.</span></li>
+            </ol>
+          </div>
+        </div>
+      </section>
     </section>
+
+    <section id="customer-stories" class="stack-panel stack-panel-customer-stories" aria-labelledby="stories-title">
+      <section class="frame section info-page" aria-labelledby="stories-title">
+        <h2 id="stories-title" class="neon-text stack-title">Customer stories</h2>
+        <p class="lead">These third-party installations are placeholders for future SodaPulse customer stories.</p>
+        <div class="info-grid">
+          <article class="info-card">
+            <h3>Fundera</h3>
+            <p>As the office grew, stocking cases of drinks became harder to predict. Fundera installed a plumbed beverage dispenser to offer sparkling and flavored drinks on demand and reclaim storage space.</p>
+            <a href="https://bevi.co/resource/customer-story/office-beverage-service/">Read the original Fundera case study</a>
+          </article>
+          <article class="info-card">
+            <h3>Bynder</h3>
+            <p>Bynder's Boston office replaced a slow dispenser that struggled to deliver hot and cold water at the expected temperatures. The team chose the same dispenser model used at another Bynder office.</p>
+            <a href="https://bevi.co/resource/customer-story/bynder-bevi-boston-office/">Read the original Bynder case study</a>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <section id="technical-specs" class="stack-panel stack-panel-technical-specs" aria-labelledby="specs-title">
+      <section class="frame section info-page" aria-labelledby="specs-title">
+        <h2 id="specs-title" class="neon-text stack-title">Technical specs</h2>
+        <p class="lead">Explore the drink controls supported by SodaPulse. The third-party hardware details are placeholders for future SodaPulse installation specifications.</p>
+        <div class="info-grid">
+          <section class="info-card" aria-labelledby="app-specs">
+            <h3 id="app-specs">SodaPulse app</h3>
+            <dl>
+              <dt>Water modes</dt><dd>Sparkling, light sparkling, cold still, and hot still</dd>
+              <dt>Pour sizes</dt><dd>100 to 500 mL in 100 mL steps</dd>
+              <dt>Optional boosters</dt><dd>Caffeine and electrolyte</dd>
+            </dl>
+            <a href="#explore-title">Try the pour preview</a>
+          </section>
+          <section class="info-card" aria-labelledby="reference-specs">
+            <h3 id="reference-specs">Third-party reference dispenser</h3>
+            <dl>
+              <dt>Dimensions</dt><dd>66 in high, 16 in wide, and 22 in deep</dd>
+              <dt>Water line</dt><dd>1/4 in outside diameter</dd>
+              <dt>Flavor and enhancement slots</dt><dd>Up to eight</dd>
+            </dl>
+          </section>
+        </div>
+      </section>
+    </section>
+
+    <section id="company" class="stack-panel stack-panel-company" aria-labelledby="company-title">
+      <section class="frame section info-page" aria-labelledby="company-title">
+        <h2 id="company-title" class="neon-text stack-title">Company</h2>
+        <p class="lead">SodaPulse brings water modes, flavors, and pour sizes together on a touchscreen soda dispenser.</p>
+        <div class="info-grid">
+          <section class="info-card" aria-labelledby="reference-background">
+            <h3 id="reference-background">Reference company background</h3>
+            <p>The reference company started in 2013 with the goal of reducing reliance on disposable water bottles. Its dispensers use tap water to make customizable drinks on demand.</p>
+          </section>
+          <section class="info-card" aria-labelledby="reference-mission">
+            <h3 id="reference-mission">Reference company mission</h3>
+            <p>The reference company promotes refillable drinks in place of single-use bottles and cans. Its sustainability work also includes managing electronic waste and extending the life of older machines.</p>
+          </section>
+        </div>
+        <p class="info-note">The company background and mission above are third-party examples for future SodaPulse content.</p>
+      </section>
+    </section>
+
+    <section id="contact" class="stack-panel stack-panel-contact" aria-labelledby="contact-title">
+      <section class="frame section contact-layout" aria-labelledby="contact-title">
+        <div class="contact-intro">
+          <p class="eyebrow"><span class="pulse-dot"></span> Contact SodaPulse</p>
+          <h2 id="contact-title">Let’s talk <span class="neon-text">fizz.</span></h2>
+          <p class="lead">Ask about the dispenser, an installation, or working with SodaPulse.</p>
+          <a class="email-link" data-contact-email>contact@sodapulse.example</a>
+          <img class="contact-photo" src="assets/booster-bottle.jpg" alt="Chilled SodaPulse bottle lit by pink and cyan neon" fetchpriority="high">
+        </div>
+        <form class="contact-form" action="mailto:contact@sodapulse.example" method="post" enctype="text/plain" data-contact-form>
+          <h3>Send an inquiry</h3>
+          <div class="form-grid">
+            <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
+            <label>Email<input name="email" type="email" autocomplete="email" maxlength="180" required></label>
+          </div>
+          <label>What can we help with?
+            <select name="topic" required>
+              <option value="" selected disabled>Select a topic</option>
+              <option value="product">Product inquiry</option>
+              <option value="installation">Installation</option>
+              <option value="partnership">Partnership</option>
+              <option value="other">Something else</option>
+            </select>
+          </label>
+          <label>Message<textarea name="message" rows="5" maxlength="1500" required></textarea></label>
+          <button class="button button-primary" type="submit" disabled>Open email draft</button>
+          <p class="hint" data-contact-hint>Inquiries will open when SodaPulse launches. The address shown is a placeholder.</p>
+          <p class="form-status" role="status" data-form-status></p>
+        </form>
+      </section>
+    </section>
+    </div>
   </main>
   <footer class="site-footer">
     <div class="frame footer-inner">
-      <a class="brand" href="index.html" aria-label="SodaPulse home">Soda<span>Pulse</span></a>
+      <a class="brand" href="index.html" aria-label="SodaPulse home">
+        <img src="assets/crystal-logo.png" width="42" height="42" alt="">
+        <span>Soda<span>Pulse</span></span>
+      </a>
       <p>Smart Soda Dispenser</p>
     </div>
   </footer>
