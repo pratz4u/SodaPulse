@@ -30,6 +30,14 @@ Open the `workers.dev` URL from the deployment output and check Home, Products, 
 
 [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
 
+### Automatic Cloudflare deployments
+
+Pushes to `main` that change the branding site, Wrangler configuration, or deployment workflow run **Deploy SodaPulse to Cloudflare**. The workflow authenticates using GitHub Actions secrets.
+
+1. In Cloudflare, create an API token using the **Edit Cloudflare Workers** template. Scope it to the account that hosts `sodapulse-branding`.
+2. In GitHub, go to **Settings -> Secrets and variables -> Actions**. Add repository secrets named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. In GitHub, open **Actions -> Deploy SodaPulse to Cloudflare -> Run workflow**, select `main`, and check the deployment URL in the Wrangler step.
+
 ## GitHub Pages
 
 1. Push `branding_site/` and `.github/workflows/branding-pages.yml` to the GitHub repository's `main` branch.
