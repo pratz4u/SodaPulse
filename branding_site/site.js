@@ -67,12 +67,27 @@ if (contactForm) {
   });
 }
 
+const logoOverlay = document.querySelector("[data-logo-overlay]");
+if (logoOverlay) {
+  let hideLogoTimer;
+  for (const button of document.querySelectorAll("[data-logo-trigger]")) {
+    button.addEventListener("click", () => {
+      logoOverlay.hidden = false;
+      window.clearTimeout(hideLogoTimer);
+      hideLogoTimer = window.setTimeout(() => {
+        logoOverlay.hidden = true;
+      }, 3000);
+    });
+  }
+}
+
 const homeNav = document.querySelector(".page-home .site-nav");
 if (homeNav) {
   const links = Array.from(homeNav.querySelectorAll("a"));
 
   function updateCurrentLink() {
-    const current = links.find((link) => link.hash && link.hash === location.hash);
+    const section = location.hash === "#explore-flavors" ? "#flavors-and-boosts" : location.hash;
+    const current = links.find((link) => link.hash && link.hash === section);
     for (const link of links) link.removeAttribute("aria-current");
     (current || links[0]).setAttribute("aria-current", current ? "location" : "page");
   }

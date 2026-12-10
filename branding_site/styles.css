@@ -101,6 +101,34 @@ h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -.03em; }
   letter-spacing: -.04em;
   white-space: nowrap;
 }
+.logo-trigger {
+  padding: 0;
+  border: 0;
+  border-radius: .55rem;
+  background: transparent;
+  color: inherit;
+}
+.logo-overlay {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #090913e6;
+  pointer-events: none;
+}
+.logo-overlay[hidden] { display: none; }
+.logo-overlay img {
+  width: min(58vw, 58vh, 18rem);
+  border-radius: var(--radius);
+  box-shadow: 0 0 3rem #60f3ff55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logo-overlay img { animation: logo-blink 1s ease-in-out infinite; }
+}
+@keyframes logo-blink {
+  50% { opacity: .25; }
+}
 .brand img { border-radius: 9px; }
 .brand span span { color: var(--cyan); }
 .site-nav { display: flex; align-items: center; gap: clamp(.25rem, 2vw, 1.3rem); }
@@ -160,7 +188,7 @@ h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -.03em; }
 .footer-social img { filter: invert(1); }
 
 html { scroll-behavior: smooth; }
-#main, #explore-flavors, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: 10.5rem; }
+#main, #explore-flavors, #flavors-and-boosts, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: 10.5rem; }
 
 .scroll-stack { border-top: 1px solid var(--line); }
 .stack-panel {
@@ -196,7 +224,7 @@ html { scroll-behavior: smooth; }
 }
 
 @media (min-width: 70rem) {
-  #main, #explore-flavors, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: 5.1rem; }
+  #main, #explore-flavors, #flavors-and-boosts, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: 5.1rem; }
 }
 
 .hero { position: relative; overflow: clip; isolation: isolate; background: #0c0c17; }
@@ -309,7 +337,7 @@ html { scroll-behavior: smooth; }
 .flavor-controls button:hover { border-color: var(--cyan); }
 .flavor-directory-group + .flavor-directory-group { margin-top: 2.75rem; }
 .flavor-directory-group:first-of-type { margin-top: 2rem; }
-.flavor-directory-group h2 { font-size: clamp(1.45rem, 3vw, 2.15rem); }
+.flavor-directory-group :is(h2, h3) { font-size: clamp(1.45rem, 3vw, 2.15rem); }
 .flavor-directory-filters { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; margin: 1.5rem 0; }
 .flavor-directory-filters a { color: var(--cyan); }
 .flavor-directory {
@@ -689,7 +717,7 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
 }
 
 @media (max-width: 42rem) {
-  #main, #explore-flavors, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: 13rem; }
+  #main, #explore-flavors, #flavors-and-boosts, #we-are-cooler, #explore-title, .stack-panel { scroll-margin-top: 13rem; }
   .footer-columns { grid-template-columns: minmax(0, 1fr); }
   .frame { width: min(100% - 2rem, 75rem); }
   .header-inner { min-height: 4.25rem; gap: .3rem; }

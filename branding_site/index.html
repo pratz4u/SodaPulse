@@ -7,21 +7,21 @@
   <meta name="description" content="SodaPulse brings water modes, flavors, and custom pour sizes to a touchscreen soda dispenser.">
   <title>SodaPulse | Joy in every pour</title>
   <link rel="icon" href="assets/crystal-logo.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=nav-soda-1">
-  <script src="site.js?v=flavors-boosts-2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=flavor-directory-1">
+  <script src="site.js?v=flavor-directory-1" defer></script>
 </head>
 <body class="page-home">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="frame header-inner">
-      <a class="brand" href="index.html" aria-label="SodaPulse home">
+      <button class="brand logo-trigger" type="button" aria-label="Play SodaPulse logo animation" data-logo-trigger>
         <img src="assets/crystal-logo.png" width="42" height="42" alt="">
         <span>Soda<span>Pulse</span></span>
-      </a>
+      </button>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="index.html" aria-current="page">Home</a>
         <a href="#products">Products</a>
-        <a href="flavors.html">Flavors and Boosts</a>
+        <a href="#flavors-and-boosts">Flavors and Boosts</a>
         <a href="#customer-stories">Customer Stories</a>
         <a href="#technical-specs">Technical Specs</a>
         <a href="#company">Company</a>
@@ -326,6 +326,51 @@
       </div>
     </section>
 
+    <section id="flavors-and-boosts" class="frame section" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Browse Flavors and Boosts</h2>
+      <p class="lead section-lead">Choose a flavor or boost to open its card.</p>
+      <section class="flavor-directory-group" aria-labelledby="directory-flavors">
+        <h3 id="directory-flavors">Flavors</h3>
+        <ul class="flavor-directory" role="list">
+          <li><a href="?flavor=lemon#explore-flavors">Lemon</a></li>
+          <li><a href="?flavor=cucumber#explore-flavors">Cucumber</a></li>
+          <li><a href="?flavor=watermelon#explore-flavors">Watermelon</a></li>
+          <li><a href="?flavor=grapefruit#explore-flavors">Grapefruit</a></li>
+          <li><a href="?flavor=guava#explore-flavors">Guava</a></li>
+          <li><a href="?flavor=blood-orange#explore-flavors">Blood Orange</a></li>
+          <li><a href="?flavor=peach-mango#explore-flavors">Peach Mango</a></li>
+          <li><a href="?flavor=black-cherry#explore-flavors">Black Cherry</a></li>
+          <li><a href="?flavor=coconut#explore-flavors">Coconut</a></li>
+          <li><a href="?flavor=strawberry-lemongrass#explore-flavors">Strawberry Lemongrass</a></li>
+        </ul>
+      </section>
+      <section class="flavor-directory-group" aria-labelledby="directory-sodaboosts">
+        <h3 id="directory-sodaboosts">SodaBoosts</h3>
+        <ul class="flavor-directory" role="list">
+          <li><a href="?flavor=vitamin-boost#explore-flavors">Vitamin Boost</a></li>
+          <li><a href="?flavor=focus-blend#explore-flavors">Focus Blend</a></li>
+          <li><a href="?flavor=electrolytes#explore-flavors">Electrolytes</a></li>
+          <li><a href="?flavor=energy-boost#explore-flavors">Energy Boost</a></li>
+        </ul>
+      </section>
+      <section class="flavor-directory-group" aria-labelledby="directory-sodapop">
+        <h3 id="directory-sodapop">SodaPop</h3>
+        <ul class="flavor-directory" role="list">
+          <li><a href="?flavor=blueberry-fizz#explore-flavors">Blueberry Fizz</a></li>
+          <li><a href="?flavor=root-beer#explore-flavors">Root Beer</a></li>
+          <li><a href="?flavor=orange-cream#explore-flavors">Orange Cream</a></li>
+          <li><a href="?flavor=lime-mint#explore-flavors">Lime Mint</a></li>
+        </ul>
+      </section>
+
+      <nav class="flavor-directory-filters" aria-label="More flavor categories">
+        <a href="?category=sweetened#explore-flavors">Sweetened</a>
+        <a href="?category=unsweetened#explore-flavors">Unsweetened</a>
+        <a href="?category=seasonal#explore-flavors">Seasonal</a>
+      </nav>
+      <a class="button button-primary" href="#explore-flavors">Open the card stack</a>
+    </section>
+
     <section id="we-are-cooler" class="frame section comparison" aria-labelledby="comparison-title">
       <h2 id="comparison-title">We are cooler</h2>
       <p class="lead section-lead">A preview of SodaPulse’s feature goals. Ingredients, features, and service vary across packaged drinks and other dispensers.</p>
@@ -553,10 +598,10 @@
     <div class="frame footer-content">
       <div class="footer-columns">
         <div class="footer-brand">
-          <a class="brand" href="index.html" aria-label="SodaPulse home">
+          <button class="brand logo-trigger" type="button" aria-label="Play SodaPulse logo animation" data-logo-trigger>
             <img src="assets/crystal-logo.png" width="56" height="56" alt="">
             <span>Soda<span>Pulse</span></span>
-          </a>
+          </button>
         </div>
         <nav class="footer-nav" aria-label="SodaPulse resources">
           <a href="#company">About us</a>
@@ -580,5 +625,8 @@
       </div>
     </div>
   </footer>
+  <div class="logo-overlay" data-logo-overlay aria-hidden="true" hidden>
+    <img src="assets/crystal-logo.png" alt="">
+  </div>
 </body>
 </html>
