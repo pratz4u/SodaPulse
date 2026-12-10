@@ -14,6 +14,20 @@ The contact page uses the placeholder `contact@sodapulse.example`. The form enab
 
 For a local preview with Python, open a terminal in this folder and run `python -m http.server 8000`. Open `http://localhost:8000`.
 
+## Cloudflare Workers
+
+Run these commands from the repository root, where `wrangler.jsonc` is located. Wrangler serves the files in `branding_site/` directly.
+
+```powershell
+npx wrangler deploy --dry-run
+npx wrangler login
+npx wrangler deploy
+```
+
+Open the `workers.dev` URL from the deployment output and check Home, Products, Contact, and the product preview controls. Set a monitored inbox in `contact.html` before sharing the site for customer inquiries.
+
+[Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
+
 ## GitHub Pages
 
 1. Push `branding_site/` and `.github/workflows/branding-pages.yml` to the GitHub repository's `main` branch.
