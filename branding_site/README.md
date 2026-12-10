@@ -10,7 +10,7 @@ Open `index.html` in a browser, or serve this folder with any static web server.
 | `styles.css` | Neon palette, typography, and responsive layouts |
 | `site.js` | Water mode preview and contact email draft |
 
-The homepage includes the Products, Customer Stories, Technical Specs, Company, and Contact sections. Keep the equivalent standalone page in sync when changing one of these sections. The standalone URLs remain available for existing links.
+The homepage includes the Flavors and Boosts, Products, Customer Stories, Company, Support, and Get a quote sections. Keep the equivalent standalone page in sync when changing one of these sections. The standalone URLs remain available for existing links.
 
 The contact page uses the placeholder `contact@sodapulse.example`. The form enables email drafts when its `mailto:` address is changed to a real inbox. See the [project instructions](../PROJECT_INSTRUCTIONS.md) for launch and maintenance steps.
 

@@ -102,28 +102,44 @@ if (logoOverlay) {
 
 const homeNav = document.querySelector(".page-home .site-nav");
 if (homeNav) {
-  const links = Array.from(homeNav.querySelectorAll("a"));
+  const [homeLink, ...links] = homeNav.querySelectorAll('a[href^="#"]');
   const header = homeNav.closest(".site-header");
+  const sections = links.map((link) => ({
+    link,
+    target: document.querySelector(link.hash === "#explore-flavors" ? "#flavors-and-boosts" : link.hash),
+  }));
+  let currentLink = homeLink;
+  let navigationFrame = 0;
+
+  function updateCurrentLink() {
+    navigationFrame = 0;
+    const readingLine = header.getBoundingClientRect().bottom + 40;
+    let visibleLink = homeLink;
+    for (const { link, target } of sections) {
+      if (target.getBoundingClientRect().top <= readingLine) visibleLink = link;
+    }
+    if (visibleLink === currentLink) return;
+    currentLink.removeAttribute("aria-current");
+    visibleLink.setAttribute("aria-current", visibleLink === homeLink ? "page" : "location");
+    currentLink = visibleLink;
+  }
+
+  function scheduleNavigationUpdate() {
+    if (!navigationFrame) navigationFrame = window.requestAnimationFrame(updateCurrentLink);
+  }
 
   function updateAnchorOffset() {
     const offset = Math.ceil(header.getBoundingClientRect().height) + 12;
     document.body.style.setProperty("--anchor-offset", `${offset}px`);
+    scheduleNavigationUpdate();
   }
 
   updateAnchorOffset();
-  const headerResize = new ResizeObserver(updateAnchorOffset);
-  headerResize.observe(header);
-
-  function updateCurrentLink() {
-    const section = location.hash === "#flavors-and-boosts" ? "#explore-flavors" : location.hash;
-    const current = links.find((link) => link.hash && link.hash === section);
-    for (const link of links) link.removeAttribute("aria-current");
-    (current || links[0]).setAttribute("aria-current", current && current !== links[0] ? "location" : "page");
-  }
-
-  window.addEventListener("hashchange", updateCurrentLink);
-  window.addEventListener("popstate", updateCurrentLink);
-  updateCurrentLink();
+  new ResizeObserver(updateAnchorOffset).observe(header);
+  new ResizeObserver(scheduleNavigationUpdate).observe(document.querySelector("main"));
+  window.addEventListener("scroll", scheduleNavigationUpdate, { passive: true });
+  window.addEventListener("resize", scheduleNavigationUpdate);
+  window.addEventListener("pageshow", scheduleNavigationUpdate);
 }
 
 const flavorList = document.querySelector("#flavor-list");
@@ -146,6 +162,7 @@ if (flavorList && flavorControls && flavorFilters) {
   let detailsPinned = false;
   let hoveredCard;
   let swipeStart;
+  let swiped = false;
 
   function updateDetails() {
     const card = visibleCards[current];
@@ -220,18 +237,12 @@ if (flavorList && flavorControls && flavorFilters) {
       if (!link || event.defaultPrevented || event.button !== 0 ||
           event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const oldURL = location.href;
       const destination = new URL(link.href);
       if (link.hasAttribute("data-open-flavors")) {
         destination.searchParams.delete("flavor");
         destination.searchParams.delete("category");
       }
-      if (destination.href !== oldURL) {
-        history.pushState(null, "", destination);
-        if (destination.hash !== new URL(oldURL).hash) {
-          window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL: destination.href }));
-        }
-      }
+      if (destination.href !== location.href) history.pushState(null, "", destination);
       applyFlavorLink();
       document.getElementById("explore-flavors").scrollIntoView();
     });
@@ -258,6 +269,12 @@ if (flavorList && flavorControls && flavorFilters) {
         updateDetails();
       });
     }
+    flavorList.addEventListener("click", (event) => {
+      if (swiped) return;
+      const card = event.target.closest(".flavor-card[data-stack-offset]");
+      if (!card || card.dataset.stackOffset === "0") return;
+      rotateFlavors(Number(card.dataset.stackOffset));
+    });
     previous.addEventListener("click", () => rotateFlavors(-1));
     next.addEventListener("click", () => rotateFlavors(1));
     flavorList.addEventListener("keydown", (event) => {
@@ -266,6 +283,7 @@ if (flavorList && flavorControls && flavorFilters) {
       rotateFlavors(event.key === "ArrowLeft" ? -1 : 1);
     });
     flavorList.addEventListener("pointerdown", (event) => {
+      swiped = false;
       if (event.pointerType === "touch" && event.isPrimary) {
         swipeStart = { x: event.clientX, y: event.clientY };
       }
@@ -276,6 +294,7 @@ if (flavorList && flavorControls && flavorFilters) {
       const y = event.clientY - swipeStart.y;
       swipeStart = undefined;
       if (Math.abs(x) >= 45 && Math.abs(x) > Math.abs(y)) {
+        swiped = true;
         rotateFlavors(x < 0 ? 1 : -1);
       }
     });
@@ -283,4 +302,28 @@ if (flavorList && flavorControls && flavorFilters) {
       swipeStart = undefined;
     });
   }
+}
+
+const splashScreen = document.querySelector(".splash-screen");
+if (splashScreen) {
+  const splashMotion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+  let splashFrame = 0;
+
+  function updateSplash() {
+    splashFrame = 0;
+    if (!splashMotion.matches) return;
+    const { top, height } = splashScreen.getBoundingClientRect();
+    const progress = Math.max(0, Math.min(1, (window.innerHeight - top) / (window.innerHeight + height)));
+    splashScreen.style.setProperty("--soda-progress", progress.toFixed(3));
+  }
+
+  function scheduleSplashUpdate() {
+    if (splashMotion.matches && !splashFrame) splashFrame = window.requestAnimationFrame(updateSplash);
+  }
+
+  window.addEventListener("scroll", scheduleSplashUpdate, { passive: true });
+  window.addEventListener("resize", scheduleSplashUpdate);
+  window.addEventListener("pageshow", scheduleSplashUpdate);
+  splashMotion.addEventListener("change", scheduleSplashUpdate);
+  scheduleSplashUpdate();
 }

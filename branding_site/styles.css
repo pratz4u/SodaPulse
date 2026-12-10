@@ -546,6 +546,10 @@ html { scroll-behavior: smooth; }
   transition: transform .36s cubic-bezier(.2, .75, .25, 1), opacity .25s ease;
 }
 .flavor-stack .flavor-card[data-stack-offset] { opacity: 1; z-index: 1; }
+.flavor-stack .flavor-card[data-stack-offset]:where(:not([data-stack-offset="0"])) {
+  pointer-events: auto;
+  cursor: pointer;
+}
 .flavor-stack .flavor-card:is([data-stack-offset="-2"], [data-stack-offset="2"]) { --card-scale: .84; filter: brightness(.55); }
 .flavor-stack .flavor-card:is([data-stack-offset="-1"], [data-stack-offset="1"]) { --card-scale: .92; filter: brightness(.75); z-index: 2; }
 .flavor-stack .flavor-faces { display: grid; perspective: 65rem; }
@@ -577,7 +581,11 @@ html { scroll-behavior: smooth; }
   box-shadow: 0 .35rem 1.5rem #0007;
 }
 @media (max-width: 42rem) {
-  .flavor-stack .flavor-card:is([data-stack-offset="-2"], [data-stack-offset="2"]) { --card-shift: 0px; opacity: 0; }
+  .flavor-stack .flavor-card:is([data-stack-offset="-2"], [data-stack-offset="2"]) {
+    --card-shift: 0px;
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .flavor-list:not(.flavor-stack) .flavor-card:hover {
@@ -756,6 +764,38 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
     url("assets/fizz-pour.jpg") left center / 50% auto no-repeat,
     url("assets/booster-bottle.jpg") right center / 50% auto no-repeat;
 }
+.splash-liquid { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .splash-liquid {
+    position: absolute;
+    z-index: -1;
+    inset: 0 -3%;
+    display: block;
+    pointer-events: none;
+    border-top: 2px solid #bdfaffb0;
+    border-radius: 48% 52% 30% 25% / 7% 9% 4% 6%;
+    background: linear-gradient(170deg, #9cfff58c, #36bad96b 34%, #3371b13b 74%, #5e37a819);
+    box-shadow: inset 0 .65rem 1.7rem #93efff46;
+    transform: translateY(calc(105% - var(--soda-progress, 0) * 220%));
+  }
+  .splash-liquid::before {
+    content: "";
+    position: absolute;
+    inset: 12% 4% 0;
+    background:
+      radial-gradient(circle at 9% 60%, transparent 6px, #a9ffffba 7px, transparent 9px),
+      radial-gradient(circle at 17% 85%, #d2ffffb0 0 2px, transparent 4px),
+      radial-gradient(circle at 23% 32%, transparent 3px, #b8ffffa8 4px, transparent 6px),
+      radial-gradient(circle at 35% 72%, transparent 9px, #a9eaff85 10px, transparent 12px),
+      radial-gradient(circle at 44% 25%, #d2ffff91 0 2px, transparent 4px),
+      radial-gradient(circle at 55% 81%, transparent 5px, #ccffffa0 6px, transparent 8px),
+      radial-gradient(circle at 66% 48%, #d6fffba8 0 3px, transparent 5px),
+      radial-gradient(circle at 78% 62%, transparent 7px, #a6f5ffab 8px, transparent 10px),
+      radial-gradient(circle at 87% 27%, #d6fffbc2 0 2px, transparent 4px),
+      radial-gradient(circle at 95% 74%, transparent 5px, #cabdffc0 6px, transparent 8px);
+    transform: translateY(calc(20% - var(--soda-progress, 0) * 65%));
+  }
+}
 .splash-logo { width: 100%; border-radius: var(--radius); box-shadow: 0 0 2.5rem #b49aff55; }
 .splash-guide { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--violet); border-radius: var(--radius); background: #191225f5; }
 .splash-guide ol { margin-bottom: 0; padding-left: 1.35rem; }
@@ -898,7 +938,7 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
     max-width: 38rem;
   }
   .site-nav a { padding-inline: .35rem; font-size: .85rem; }
-  .site-nav .nav-quote { min-inline-size: 0; padding-inline: .35rem; }
+  .site-nav .nav-quote { grid-column: span 2; min-inline-size: 0; padding-inline: .35rem; }
 }
 
 @media (max-width: 52rem) {
@@ -930,7 +970,39 @@ legend { margin-bottom: .7rem; padding: 0; font-weight: 750; }
   .image-card { min-height: 20rem; }
   .builder-display { border-left: 0; border-top: 1px solid var(--line); }
   .splash-screen { grid-template-columns: minmax(0, 1fr); }
-  .splash-logo { width: min(55%, 11rem); justify-self: center; }
+  .splash-liquid { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .splash-liquid {
+    position: absolute;
+    z-index: -1;
+    inset: 0 -3%;
+    display: block;
+    pointer-events: none;
+    border-top: 2px solid #bdfaffb0;
+    border-radius: 48% 52% 30% 25% / 7% 9% 4% 6%;
+    background: linear-gradient(170deg, #9cfff58c, #36bad96b 34%, #3371b13b 74%, #5e37a819);
+    box-shadow: inset 0 .65rem 1.7rem #93efff46;
+    transform: translateY(calc(105% - var(--soda-progress, 0) * 220%));
+  }
+  .splash-liquid::before {
+    content: "";
+    position: absolute;
+    inset: 12% 4% 0;
+    background:
+      radial-gradient(circle at 9% 60%, transparent 6px, #a9ffffba 7px, transparent 9px),
+      radial-gradient(circle at 17% 85%, #d2ffffb0 0 2px, transparent 4px),
+      radial-gradient(circle at 23% 32%, transparent 3px, #b8ffffa8 4px, transparent 6px),
+      radial-gradient(circle at 35% 72%, transparent 9px, #a9eaff85 10px, transparent 12px),
+      radial-gradient(circle at 44% 25%, #d2ffff91 0 2px, transparent 4px),
+      radial-gradient(circle at 55% 81%, transparent 5px, #ccffffa0 6px, transparent 8px),
+      radial-gradient(circle at 66% 48%, #d6fffba8 0 3px, transparent 5px),
+      radial-gradient(circle at 78% 62%, transparent 7px, #a6f5ffab 8px, transparent 10px),
+      radial-gradient(circle at 87% 27%, #d6fffbc2 0 2px, transparent 4px),
+      radial-gradient(circle at 95% 74%, transparent 5px, #cabdffc0 6px, transparent 8px);
+    transform: translateY(calc(20% - var(--soda-progress, 0) * 65%));
+  }
+}
+.splash-logo { width: min(55%, 11rem); justify-self: center; }
   .splash-screen::before { background: linear-gradient(#110c1d40, #110c1dbf), url("assets/fizz-pour.jpg") center / cover; }
   .contact-photo { display: none; }
 }
