@@ -7,7 +7,7 @@
   <meta name="description" content="SodaPulse brings water modes, flavors, and custom pour sizes to a touchscreen soda dispenser.">
   <title>SodaPulse | Joy in every pour</title>
   <link rel="icon" href="assets/crystal-logo.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=site-fizz-1">
+  <link rel="stylesheet" href="styles.css?v=customer-cities-1">
   <script src="site.js?v=site-fizz-1" defer></script>
 </head>
 <body id="home" class="page-home">
@@ -25,8 +25,8 @@
         <a href="#customer-stories">Customer Stories</a>
         <a href="#technical-specs">Technical Specs</a>
         <a href="#company">Company</a>
-        <a href="support.html">Support</a>
-        <a href="#contact">Contact</a>
+        <a href="#support">Support</a>
+        <a href="#contact">Get a quote</a>
       </nav>
     </div>
   </header>
@@ -483,7 +483,35 @@
     <section id="customer-stories" class="stack-panel stack-panel-customer-stories" aria-labelledby="stories-title">
       <section class="frame section info-page" aria-labelledby="stories-title">
         <h2 id="stories-title" class="neon-text stack-title">Customer stories</h2>
-        <p class="lead">These third-party installations are placeholders for future SodaPulse customer stories.</p>
+        <section class="customer-cities" aria-labelledby="customer-cities-title">
+          <h3 id="customer-cities-title">Our happy and hydrated customers in different cities</h3>
+          <label class="city-pause"><input type="checkbox"> Pause city rotation</label>
+          <div class="city-window">
+            <div class="city-track">
+              <ul class="city-list" role="list">
+                <li>Delhi</li>
+                <li>Mumbai</li>
+                <li>Ahmedabad</li>
+                <li>Indore</li>
+                <li>Kolkatta</li>
+                <li>Rajkot</li>
+                <li>Porbandar</li>
+                <li>Pune</li>
+              </ul>
+              <ul class="city-list city-copy" aria-hidden="true">
+                <li>Delhi</li>
+                <li>Mumbai</li>
+                <li>Ahmedabad</li>
+                <li>Indore</li>
+                <li>Kolkatta</li>
+                <li>Rajkot</li>
+                <li>Porbandar</li>
+                <li>Pune</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+        <h3 class="stories-reference">Third-party installation examples</h3>
         <div class="info-grid">
           <article class="info-card">
             <h3>Fundera</h3>
@@ -543,11 +571,30 @@
       </section>
     </section>
 
+    <section id="support" class="stack-panel" aria-labelledby="support-title">
+      <div class="frame section info-page">
+        <h2 id="support-title" class="neon-text stack-title">Support</h2>
+        <p class="lead">Find help with your first pour or ask about setting up a dispenser.</p>
+        <a class="support-page-link" href="support.html">Open the Support page</a>
+        <div class="info-grid">
+          <article class="info-card">
+            <h3>Get to know your dispenser</h3>
+            <p>Try the water modes and pour sizes before using the touchscreen.</p>
+            <a href="#explore-title">Open the pour preview</a>
+          </article>
+          <article class="info-card">
+            <h3>Ask about installation</h3>
+            <p>Tell us where you plan to install the dispenser and what you need help with.</p>
+            <a href="?topic=installation#contact">Contact our team</a>
+          </article>
+        </div>
+      </div>
+    </section>
     <section id="contact" class="stack-panel stack-panel-contact" aria-labelledby="contact-title">
       <section class="frame section contact-layout" aria-labelledby="contact-title">
         <div class="contact-intro">
           <p class="eyebrow"><span class="pulse-dot"></span> Contact SodaPulse</p>
-          <h2 id="contact-title">Let’s talk <span class="neon-text">fizz.</span></h2>
+          <h2 id="contact-title">Get a <span class="neon-text">quote</span></h2>
           <p class="lead">Ask about the dispenser, an installation, or working with SodaPulse.</p>
           <a class="email-link" data-contact-email>contact@sodapulse.example</a>
           <img class="contact-photo" src="assets/booster-bottle.jpg" alt="Chilled SodaPulse bottle lit by pink and cyan neon" fetchpriority="high">
@@ -575,24 +622,6 @@
         </form>
       </section>
     </section>
-    <section id="support" class="stack-panel" aria-labelledby="support-title">
-      <div class="frame section info-page">
-        <h2 id="support-title" class="neon-text stack-title">Support</h2>
-        <p class="lead">Find help with your first pour or ask about setting up a dispenser.</p>
-        <div class="info-grid">
-          <article class="info-card">
-            <h3>Get to know your dispenser</h3>
-            <p>Try the water modes and pour sizes before using the touchscreen.</p>
-            <a href="#explore-title">Open the pour preview</a>
-          </article>
-          <article class="info-card">
-            <h3>Ask about installation</h3>
-            <p>Tell us where you plan to install the dispenser and what you need help with.</p>
-            <a href="?topic=installation#contact">Contact our team</a>
-          </article>
-        </div>
-      </div>
-    </section>
 
     </div>
   </main>
@@ -608,7 +637,7 @@
         <nav class="footer-nav" aria-label="SodaPulse resources">
           <a href="#company">About us</a>
           <a href="#products">Water dispensers</a>
-          <a href="support.html">Support</a>
+          <a href="#support">Support</a>
         </nav>
         <div class="footer-pour">
           <p class="eyebrow">Still or sparkling?</p>
