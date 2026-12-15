@@ -27,6 +27,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body {
+  cursor: default;
+  caret-color: transparent;
   margin: 0;
   padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -57,7 +59,11 @@ body {
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 button, input, select, textarea { font: inherit; }
-button { cursor: pointer; }
+a[href], button, summary { cursor: pointer; }
+input:read-write, textarea:read-write, [contenteditable]:read-write {
+  cursor: text;
+  caret-color: auto;
+}
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
 h1, h2, h3, p, figure { margin: 0; }
 h1, h2, h3 { font-family: var(--display); line-height: 1.05; }
@@ -478,10 +484,8 @@ html { scroll-behavior: smooth; }
   scrollbar-color: var(--violet) var(--surface);
 }
 .flavor-card {
-  cursor: default;
   -webkit-user-select: none;
   user-select: none;
-  caret-color: transparent;
   scroll-snap-align: start;
   display: grid;
   align-content: start;
